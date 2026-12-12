@@ -1,22 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendContactMessageEmail } from '@/lib/mail';
+import { z } from 'zod';
+
+const contactSchema = z.object({ name: z.string().trim().min(1).max(100), email: z.string().trim().email().max(254), phone: z.string().trim().max(30).optional(), subject: z.string().trim().max(150).optional(), message: z.string().trim().min(1).max(5000) });
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { name, email, phone, subject, message } = body;
-
-    if (!name || typeof name !== 'string' || !name.trim()) {
-      return NextResponse.json({ error: 'الاسم مطلوب' }, { status: 400 });
-    }
-
-    if (!email || typeof email !== 'string' || !email.trim() || !email.includes('@')) {
-      return NextResponse.json({ error: 'يرجى إدخال بريد إلكتروني صحيح' }, { status: 400 });
-    }
-
-    if (!message || typeof message !== 'string' || !message.trim()) {
-      return NextResponse.json({ error: 'نص الرسالة مطلوب' }, { status: 400 });
-    }
+    const parsed = contactSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ error: 'يرجى مراجعة بيانات الرسالة' }, { status: 400 });
+    const { name, email, phone, subject, message } = parsed.data;
 
     const emailResult = await sendContactMessageEmail({
       name: name.trim(),
@@ -39,7 +31,7 @@ export async function POST(req: NextRequest) {
       message: 'تم استلام رسالتك وإرسالها بنجاح إلى فريق الدعم.',
       simulated: emailResult.simulated,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('[Contact API] Internal error:', error);
     return NextResponse.json(
       { error: 'حدث خطأ غير متوقع أثناء معالجة الطلب.' },

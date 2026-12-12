@@ -1,25 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createCodOrder } from '@/lib/orders';
+import { z } from 'zod';
+import { getSession } from '@/lib/auth';
+
+const orderSchema = z.object({
+  customerName: z.string().trim().min(2).max(100), customerEmail: z.string().trim().email().max(254).optional().or(z.literal('')),
+  customerPhone: z.string().trim().min(5).max(30), address: z.string().trim().min(2).max(300).optional(), city: z.string().trim().max(100).optional(),
+  items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().int().min(1).max(50), size: z.string().max(50).optional(), color: z.string().max(80).optional() })).min(1).max(50), couponCode: z.string().trim().max(40).optional(),
+});
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { customerName, customerEmail, customerPhone, address, city, items, couponCode, userId } = body;
-
-    // Validation - Authentication requirement
-    if (!userId) {
-      return NextResponse.json(
-        { error: 'يجب تسجيل الدخول أولاً لإتمام طلب الشراء.' },
-        { status: 401 }
-      );
-    }
-
-    if (!customerName || !customerPhone || !items || !Array.isArray(items) || items.length === 0) {
-      return NextResponse.json(
-        { error: 'يرجى تزويد كافة البيانات المطلوبة والمنتجات في السلة.' },
-        { status: 400 }
-      );
-    }
+    const session = await getSession();
+    if (!session) return NextResponse.json({ error: 'يجب تسجيل الدخول أولاً لإتمام الطلب.' }, { status: 401 });
+    const parsed = orderSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ error: 'بيانات الطلب غير صحيحة' }, { status: 400 });
+    const { customerName, customerEmail, customerPhone, address, city, items, couponCode } = parsed.data;
 
     const email = (customerEmail && customerEmail.trim()) || `${customerPhone}@raqi-store.com`;
 
@@ -33,7 +29,7 @@ export async function POST(req: NextRequest) {
       },
       items,
       couponCode,
-      userId,
+      userId: session.userId === 'env-admin' ? undefined : session.userId,
       paymentMethod: 'COD',
     });
 

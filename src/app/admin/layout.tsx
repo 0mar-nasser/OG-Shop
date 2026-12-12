@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { AdminHeader } from '@/components/admin/AdminHeader';
-import { ADMIN_AUTH_KEY } from './login/page';
 import { Loader2, ShieldAlert } from 'lucide-react';
 
 export default function AdminLayout({
@@ -26,18 +25,18 @@ export default function AdminLayout({
     }
 
     try {
-      const stored = localStorage.getItem(ADMIN_AUTH_KEY) || sessionStorage.getItem(ADMIN_AUTH_KEY);
-      if (stored) {
-        const session = JSON.parse(stored);
-        if (session && session.isAuthenticated) {
+      fetch('/api/auth/me', { credentials: 'include' }).then(async (response) => {
+        const data = response.ok ? await response.json() : null;
+        if (data?.user?.role === 'ADMIN') {
           setIsAuthenticated(true);
-          return;
+        } else {
+          setIsAuthenticated(false);
+          router.replace(`/admin/login?returnUrl=${encodeURIComponent(pathname)}`);
         }
-      }
-
-      // Not authenticated -> redirect to login
-      setIsAuthenticated(false);
-      router.replace(`/admin/login?returnUrl=${encodeURIComponent(pathname)}`);
+      }).catch(() => {
+        setIsAuthenticated(false);
+        router.replace(`/admin/login?returnUrl=${encodeURIComponent(pathname)}`);
+      });
     } catch {
       setIsAuthenticated(false);
       router.replace(`/admin/login?returnUrl=${encodeURIComponent(pathname)}`);

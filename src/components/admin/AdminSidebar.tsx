@@ -17,7 +17,6 @@ import {
   Store,
   LogOut,
 } from 'lucide-react';
-import { ADMIN_AUTH_KEY } from '@/app/admin/login/page';
 
 const navItems = [
   {
@@ -79,26 +78,18 @@ const navItems = [
 export function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const [adminEmail, setAdminEmail] = useState('omaraboghazi192002@gmail.com');
+  const [adminEmail, setAdminEmail] = useState('admin@ecommerce.com');
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(ADMIN_AUTH_KEY) || sessionStorage.getItem(ADMIN_AUTH_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed.email) {
-          setAdminEmail(parsed.email);
-        }
-      }
-    } catch {
-      // ignore
-    }
+    fetch('/api/auth/me', { credentials: 'include' }).then(async (response) => {
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data.user?.email) setAdminEmail(data.user.email);
+    }).catch(() => undefined);
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem(ADMIN_AUTH_KEY);
-    sessionStorage.removeItem(ADMIN_AUTH_KEY);
-    router.replace('/admin/login');
+    void fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).finally(() => router.replace('/admin/login'));
   };
 
   return (

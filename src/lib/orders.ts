@@ -228,21 +228,19 @@ export async function markOrderAsPaid(
     return { order: existingOrder, alreadyPaid: true };
   }
 
-  // Atomic update to mark as paid
-  const updatedOrder = await prisma.order.update({
-    where: {
-      id: orderId,
-    },
+  // Atomic state transition prevents duplicate webhook deliveries racing each other.
+  const transition = await prisma.order.updateMany({
+    where: { id: orderId, paymentStatus: { not: PaymentStatus.PAID } },
     data: {
       paymentStatus: PaymentStatus.PAID,
       status: OrderStatus.PROCESSING,
       stripeSessionId: stripeSessionId || existingOrder.stripeSessionId,
       ...(stripePaymentIntentId ? { stripePaymentIntentId } : {}),
     },
-    include: {
-      items: true,
-    },
   });
+  const updatedOrder = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
+  if (!updatedOrder) throw new Error(`Order with ID ${orderId} not found after payment update`);
+  if (transition.count === 0) return { order: updatedOrder, alreadyPaid: true };
 
   console.log(`[Order Service] Order ${updatedOrder.orderNumber} successfully marked as PAID.`);
 

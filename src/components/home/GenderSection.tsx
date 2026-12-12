@@ -34,6 +34,15 @@ export function GenderSection() {
       subtitle: 'أطقم وهوديز أوفر سايز محايدة بقصات واسعة عصرية تناسب الجميع',
       href: '/category/unisex',
       image: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?q=80&w=1200&auto=format&fit=crop'
+    },
+    {
+      id: 'perfumes',
+      tag: "PERFUMES & OUD",
+      badge: 'تشكيلة العطور',
+      title: 'عطور راقِي (Perfumes)',
+      subtitle: 'توليفات نيش شرقية وفرنسية آسرة بتركيزات عالية وثبات استثنائي يدوم طويلاً',
+      href: '/category/perfumes',
+      image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop'
     }
   ];
 
@@ -59,13 +68,13 @@ export function GenderSection() {
           </div>
         </motion.div>
 
-        {/* Full-Height Editorial 3-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3">
+        {/* Full-Height Editorial 4-Column Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           {sections.map((item, index) => (
             <Link
               key={item.id}
               href={item.href}
-              className="group relative h-[480px] sm:h-[560px] lg:h-[620px] overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 block bg-stone-900"
+              className="group relative h-[480px] sm:h-[560px] lg:h-[620px] overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 block bg-stone-900 border-r border-stone-800/60 last:border-r-0"
             >
               {/* Main Image with smooth zoom */}
               <Image
@@ -73,7 +82,7 @@ export function GenderSection() {
                 alt={item.title}
                 fill
                 className="object-cover object-center transition-transform duration-1000 ease-out"
-                sizes="(max-width: 768px) 100vw, 33vw"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               />
 
               {/* Luxury Overlays */}
@@ -100,7 +109,7 @@ export function GenderSection() {
                 transition={{ duration: 0.5, delay: 0.25 + index * 0.15, ease: 'easeOut' }}
                 className="absolute bottom-0 right-0 left-0 p-6 sm:p-8 lg:p-10 text-white space-y-3.5 z-10"
               >
-                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight transition-transform duration-300 group-hover:translate-x-1">
+                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight transition-transform duration-300 group-hover:scale-102">
                   {item.title}
                 </h3>
 

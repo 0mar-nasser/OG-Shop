@@ -31,6 +31,7 @@ export function Footer() {
               <li><Link href="/category/men" className="hover:text-white transition-colors">ملابس رجالية</Link></li>
               <li><Link href="/category/women" className="hover:text-white transition-colors">ملابس نسائية</Link></li>
               <li><Link href="/category/unisex" className="text-amber-400 hover:text-amber-300 transition-colors font-semibold">تشكيلة للجنسين (Unisex)</Link></li>
+              <li><Link href="/category/perfumes" className="hover:text-white transition-colors text-amber-200/90 font-medium">عطور فاخرة (Perfumes)</Link></li>
               <li><Link href="/products?sub=هوديز" className="hover:text-white transition-colors">هوديز (Hoodies)</Link></li>
               <li><Link href="/products?sub=سويت بانتس" className="hover:text-white transition-colors">سويت بانتس (Sweatpants)</Link></li>
             </ul>

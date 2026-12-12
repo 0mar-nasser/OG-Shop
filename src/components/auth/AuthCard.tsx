@@ -130,19 +130,8 @@ export function AuthCard({ initialMode = 'login', onSuccess }: AuthCardProps) {
     }
   };
 
-  const handleDemoGoogleLogin = async () => {
-    setFormError(null);
-    setLoginEmail('omar.ahmad@example.com');
-    setLoginPassword('password123');
-    const res = await login('omar.ahmad@example.com', 'password123', true);
-    if (res.success) {
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        router.push('/');
-        router.refresh();
-      }
-    }
+  const handleDemoGoogleLogin = () => {
+    setFormError('تسجيل الدخول عبر Google غير مفعّل حالياً. استخدم البريد وكلمة المرور.');
   };
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
@@ -157,8 +146,8 @@ export function AuthCard({ initialMode = 'login', onSuccess }: AuthCardProps) {
       setFormError('يرجى إدخال بريد إلكتروني صحيح');
       return;
     }
-    if (registerPassword.length < 6) {
-      setFormError('كلمة المرور يجب أن لا تقل عن 6 أحرف');
+    if (registerPassword.length < 8) {
+      setFormError('كلمة المرور يجب أن لا تقل عن 8 أحرف');
       return;
     }
     if (registerPassword !== registerConfirmPassword) {

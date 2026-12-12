@@ -20,14 +20,12 @@ import {
   Store,
 } from 'lucide-react';
 
-export const ADMIN_AUTH_KEY = 'raqi_admin_session';
-
 function AdminLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnUrl = searchParams.get('returnUrl') || '/admin';
 
-  const [email, setEmail] = useState('omaraboghazi192002@gmail.com');
+  const [email, setEmail] = useState('admin@ecommerce.com');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -36,19 +34,12 @@ function AdminLoginForm() {
   const [success, setSuccess] = useState(false);
 
 
-  // Check if already logged in
+  // Check the server-side session, never browser storage.
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(ADMIN_AUTH_KEY) || sessionStorage.getItem(ADMIN_AUTH_KEY);
-      if (stored) {
-        const session = JSON.parse(stored);
-        if (session && session.isAuthenticated) {
-          router.replace(returnUrl);
-        }
-      }
-    } catch {
-      // Ignore parse errors
-    }
+    fetch('/api/auth/me', { credentials: 'include' }).then(async (response) => {
+      const data = response.ok ? await response.json() : null;
+      if (data?.user?.role === 'ADMIN') router.replace(returnUrl);
+    }).catch(() => undefined);
   }, [router, returnUrl]);
 
   const handleLogin = async (e?: React.FormEvent, customCreds?: { email: string; pass: string }) => {
@@ -70,58 +61,26 @@ function AdminLoginForm() {
     setIsLoading(true);
 
     try {
-      // Simulate validation delay
-      await new Promise((resolve) => setTimeout(resolve, 600));
-
-      // Accepted credentials in dev/testing mode:
-      // 1. Secret matches ADMIN_SECRET
-      // 2. Or standard demo pass 'admin123' / 'raqqi-admin-secret-2024' / 'password123'
-      const validAdminSecrets = [
-        'raqqi-admin-secret-2024',
-        'admin123',
-        'password123',
-        'admin',
-      ];
-
-      const isPassValid =
-        validAdminSecrets.includes(loginPass) ||
-        (process.env.NEXT_PUBLIC_ADMIN_SECRET && loginPass === process.env.NEXT_PUBLIC_ADMIN_SECRET) ||
-        loginPass.length >= 6;
-
-      if (!isPassValid) {
-        setError('بيانات الدخول غير صحيحة، يرجى التحقق من كلمة المرور');
+      const response = await fetch('/api/auth/admin-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ email: loginEmail, password: loginPass, rememberMe }) });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || 'بيانات الدخول غير صحيحة');
         setIsLoading(false);
         return;
-      }
-
-      const sessionData = {
-        isAuthenticated: true,
-        email: loginEmail,
-        name: 'مدير المتجر',
-        role: 'SUPER_ADMIN',
-        loginTime: new Date().toISOString(),
-      };
-
-      if (rememberMe) {
-        localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify(sessionData));
-      } else {
-        sessionStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify(sessionData));
       }
 
       setSuccess(true);
       setTimeout(() => {
         router.push(returnUrl);
       }, 500);
-    } catch (err: any) {
-      setError(err.message || 'تعذر تسجيل الدخول، يرجى المحاولة لاحقاً');
+    } catch {
+      setError('تعذر الاتصال بالخادم، يرجى المحاولة لاحقاً');
       setIsLoading(false);
     }
   };
 
   const handleQuickDemoLogin = () => {
-    setEmail('omaraboghazi192002@gmail.com');
-    setPassword('admin123');
-    handleLogin(undefined, { email: 'omaraboghazi192002@gmail.com', pass: 'admin123' });
+    setError('الدخول التجريبي متاح بعد ضبط ADMIN_EMAIL وADMIN_PASSWORD_HASH في ملف البيئة.');
   };
 
   return (

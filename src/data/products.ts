@@ -359,6 +359,119 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isBestSeller: true,
     sku: 'UX-HD-004'
+  },
+  // ==========================================
+  // --- PERFUMES & FRAGRANCES COLLECTION ---
+  // ==========================================
+  {
+    id: 'perfume-01',
+    name: 'عطر سلطان العود (Sultan Oud) - نيش اكستري دي بارفيوم',
+    category: 'perfumes',
+    categoryName: 'عطور راقِي (Perfumes)',
+    subcategory: 'عطور شرقية',
+    price: 380,
+    oldPrice: 480,
+    discount: 20,
+    images: [
+      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop'
+    ],
+    colors: [
+      { name: 'ذهبي أسود ملكي', hex: '#D4AF37' }
+    ],
+    sizes: ['50ml', '100ml'],
+    rating: 5.0,
+    reviewsCount: 94,
+    shortDescription: 'توليفة ملكية فواحة من العود الكمبودي المعتق والزعفران وخشب الأرز بتركيز Extrait 30%.',
+    description: 'يأتي عطر سلطان العود بتركيز استثنائي يضمن ثباتاً يتجاوز 24 ساعة وفوحاناً يأسر الحضور. يفتتح بمقدمة من الزعفران الإيراني والبرغموت، يليه قلب دافئ من دهن العود الفاخر والورد الطائفي، وينتهي بقاعدة غنية من العنبر والمسك وخشب الصندل.',
+    material: 'Extrait de Parfum (زيوت عطرية نقية مركزة)',
+    careInstructions: ['يُحفظ في مكان بارد وجاف بعيداً عن أشعة الشمس المباشرة'],
+    inStock: true,
+    isBestSeller: true,
+    featured: true,
+    sku: 'PRF-OUD-001'
+  },
+  {
+    id: 'perfume-02',
+    name: 'عطر أمبر رويال (Amber Royale) - نيش فاخر للجنسين',
+    category: 'perfumes',
+    categoryName: 'عطور راقِي (Perfumes)',
+    subcategory: 'عطور شرقية',
+    price: 340,
+    oldPrice: 420,
+    discount: 19,
+    images: [
+      'https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=800&auto=format&fit=crop'
+    ],
+    colors: [
+      { name: 'كهرماني ملكي', hex: '#C68B59' }
+    ],
+    sizes: ['50ml', '100ml'],
+    rating: 4.9,
+    reviewsCount: 78,
+    shortDescription: 'سحر العنبر الرمادي الممزوج بالفانيليا المدغشقرية وحبوب التونكا الفاخرة.',
+    description: 'عطر دافئ وأنيق يناسب الإطلالات المسائية والمناسبات الراقية. يتميز بتوازن مذهل بين حلاوة الفانيليا والعمق المخملي للعنبر والباتشولي النبيل.',
+    material: 'Eau de Parfum Intense',
+    careInstructions: ['يُحفظ بعيداً عن الحرارة وأشعة الشمس'],
+    inStock: true,
+    isNew: true,
+    featured: true,
+    sku: 'PRF-AMB-002'
+  },
+  {
+    id: 'perfume-03',
+    name: 'عطر فيلفيت مسك (Velvet Musk) - انتعاش ونقاء نيش',
+    category: 'perfumes',
+    categoryName: 'عطور راقِي (Perfumes)',
+    subcategory: 'عطور فرنسية',
+    price: 290,
+    oldPrice: 360,
+    discount: 19,
+    images: [
+      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?q=80&w=800&auto=format&fit=crop'
+    ],
+    colors: [
+      { name: 'أبيض عاجي نقي', hex: '#FDFBF7' }
+    ],
+    sizes: ['50ml', '100ml'],
+    rating: 4.8,
+    reviewsCount: 62,
+    shortDescription: 'نقاء المسك الأبيض والياسمين الإيطالي مع لمسة بودرية ناعمة للاستخدام اليومي.',
+    description: 'عطر منعش وفائق النقاء يمنحك شعوراً فورياً بالانتعاش والجاذبية طوال ساعات النهار. يتناغم المسك الأبيض مع زهر البرتقال وزنبق الوادي في تجربة عطرية لا تُنسى.',
+    material: 'Eau de Parfum',
+    careInstructions: ['يُحفظ في درجة حرارة الغرفة'],
+    inStock: true,
+    isBestSeller: true,
+    sku: 'PRF-MSK-003'
+  },
+  {
+    id: 'perfume-04',
+    name: 'عطر بلاك سافير (Black Sapphire) - توباكو وفانيليا غامضة',
+    category: 'perfumes',
+    categoryName: 'عطور راقِي (Perfumes)',
+    subcategory: 'عطور نيش',
+    price: 365,
+    oldPrice: 450,
+    discount: 18,
+    images: [
+      'https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop'
+    ],
+    colors: [
+      { name: 'أسود كربوني', hex: '#1C1917' }
+    ],
+    sizes: ['50ml', '100ml'],
+    rating: 4.9,
+    reviewsCount: 85,
+    shortDescription: 'توليفة جريئة ومثيرة من أوراق التبغ الكوبية وحبوب الكاكاو والفانيليا البوربون.',
+    description: 'صُمم لأصحاب الذوق الفريد والشخصيات القوية. حضور غامض وأنيق بعبير التوباكو الفاخر مع لمسات التوابل الشرقية الدافئة.',
+    material: 'Extrait de Parfum',
+    careInstructions: ['يُحفظ بعيداً عن الرطوبة وأشعة الشمس المباشرة'],
+    inStock: true,
+    isNew: true,
+    sku: 'PRF-BS-004'
   }
 ];
 

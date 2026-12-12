@@ -128,5 +128,40 @@ export const CATEGORIES: CategoryItem[] = [
         itemCount: 10
       }
     ]
+  },
+  {
+    id: 'cat-perfumes',
+    slug: 'perfumes',
+    name: 'عطور راقِي (Perfumes)',
+    englishTag: "LUXURY PERFUMES & FRAGRANCES",
+    description: 'تشكيلة نيش حصرية من العطور الفاخرة بتركيزات عالية وثبات استثنائي يدوم طويلاً.',
+    image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop',
+    itemCount: 12,
+    featured: true,
+    subcategories: ['عطور نيش', 'عطور شرقية', 'عطور فرنسية'],
+    hubItems: [
+      {
+        id: 'perfumes-oriental',
+        slug: 'oriental',
+        name: 'عطور شرقية وعنبر',
+        englishTitle: 'ORIENTAL & OUD',
+        badge: 'ثبات فواح',
+        description: 'توليفات ملكية من دهن العود المعتق والعنبر والزعفران مع لمسات خشب الصندل الدافئة.',
+        image: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=1200&auto=format&fit=crop',
+        matchingSubcategories: ['عطور شرقية', 'عطور نيش'],
+        itemCount: 6
+      },
+      {
+        id: 'perfumes-french',
+        slug: 'french',
+        name: 'عطور فرنسية وزهرية',
+        englishTitle: 'FRENCH & FLORAL',
+        badge: 'أناقة وانتعاش',
+        description: 'عطور فرنسية ساحرة بمزيج من البرغموت الإيطالي والياسمين والمسك الأبيض النقي.',
+        image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop',
+        matchingSubcategories: ['عطور فرنسية', 'عطور نيش'],
+        itemCount: 6
+      }
+    ]
   }
 ];

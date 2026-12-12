@@ -17,8 +17,6 @@ import {
 } from 'lucide-react';
 import { Product } from '@/types/product';
 
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_SECRET!;
-
 export default function AdminProductsPage() {
   const [productsList, setProductsList] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -327,7 +325,7 @@ export default function AdminProductsPage() {
     try {
       const res = await fetch(`/api/products/${id}`, {
         method: 'DELETE',
-        headers: { 'x-admin-key': ADMIN_KEY },
+        credentials: 'include',
       });
       if (!res.ok) throw new Error('Failed to delete');
       setProductsList((prev) => prev.filter((p) => p.id !== id));
@@ -370,7 +368,7 @@ export default function AdminProductsPage() {
         // PATCH — update existing product
         const res = await fetch(`/api/products/${editingProduct.id}`, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
           body: JSON.stringify({
             name: formData.name,
             categorySlug: formData.category,
@@ -395,7 +393,7 @@ export default function AdminProductsPage() {
         // POST — create new product
         const res = await fetch('/api/products', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
           body: JSON.stringify({
             name: formData.name,
             categorySlug: formData.category,

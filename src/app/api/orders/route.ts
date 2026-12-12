@@ -1,30 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getOrdersForUser, searchOrdersForTracking } from '@/lib/orders';
+import { getSession } from '@/lib/auth';
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const userId = searchParams.get('userId') || undefined;
-    const email = searchParams.get('email') || undefined;
-    const phone = searchParams.get('phone') || undefined;
+    const session = await getSession();
+    if (!session) return NextResponse.json({ error: 'يجب تسجيل الدخول لعرض الطلبات' }, { status: 401 });
+    const requestedUserId = searchParams.get('userId') || undefined;
+    const requestedEmail = searchParams.get('email') || undefined;
+    const requestedPhone = searchParams.get('phone') || undefined;
     const orderNumbersRaw = searchParams.get('orderNumbers') || '';
     const query = searchParams.get('q') || searchParams.get('track') || undefined;
 
     let orders: any[] = [];
 
     if (query && query.trim()) {
-      orders = await searchOrdersForTracking(query);
+      orders = session.role === 'ADMIN' ? await searchOrdersForTracking(query) : await getOrdersForUser({ userId: session.userId });
     } else {
       const orderNumbers = orderNumbersRaw
         ? orderNumbersRaw.split(',').map((n) => n.trim()).filter(Boolean)
         : undefined;
 
-      orders = await getOrdersForUser({
-        userId,
-        email,
-        phone,
-        orderNumbers,
-      });
+      orders = session.role === 'ADMIN'
+        ? await getOrdersForUser({ userId: requestedUserId, email: requestedEmail, phone: requestedPhone, orderNumbers })
+        : await getOrdersForUser({ userId: session.userId });
     }
 
     // Map to user-friendly structure
