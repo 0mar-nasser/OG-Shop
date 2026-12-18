@@ -16,8 +16,10 @@ import {
   Link as LinkIcon,
 } from 'lucide-react';
 import { Product } from '@/types/product';
+import { useToast } from '@/context/ToastContext';
 
 export default function AdminProductsPage() {
+  const { showToast } = useToast();
   const [productsList, setProductsList] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -171,7 +173,7 @@ export default function AdminProductsPage() {
       const exists = prev.colors.some((c) => c.name === preset.name);
       if (exists) {
         if (prev.colors.length <= 1) {
-          alert('يجب أن يحتوي المنتج على لون واحد على الأقل.');
+          showToast('يجب أن يحتوي المنتج على لون واحد على الأقل.', 'warning');
           return prev;
         }
         return { ...prev, colors: prev.colors.filter((c) => c.name !== preset.name) };
@@ -185,7 +187,7 @@ export default function AdminProductsPage() {
     if (!customColorName.trim()) return;
     const exists = formData.colors.some((c) => c.name.trim() === customColorName.trim());
     if (exists) {
-      alert('هذا اللون مضاف بالفعل.');
+      showToast('هذا اللون مضاف بالفعل.', 'warning');
       return;
     }
     setFormData((prev) => ({
@@ -197,7 +199,7 @@ export default function AdminProductsPage() {
 
   const handleRemoveColor = (colorName: string) => {
     if (formData.colors.length <= 1) {
-      alert('يجب أن يحتوي المنتج على لون واحد على الأقل.');
+      showToast('يجب أن يحتوي المنتج على لون واحد على الأقل.', 'warning');
       return;
     }
     setFormData((prev) => ({
@@ -212,7 +214,7 @@ export default function AdminProductsPage() {
       const exists = prev.sizes.includes(size);
       if (exists) {
         if (prev.sizes.length <= 1) {
-          alert('يجب أن يحتوي المنتج على مقاس واحد على الأقل.');
+          showToast('يجب أن يحتوي المنتج على مقاس واحد على الأقل.', 'warning');
           return prev;
         }
         return { ...prev, sizes: prev.sizes.filter((s) => s !== size) };
@@ -226,7 +228,7 @@ export default function AdminProductsPage() {
     if (!customSize.trim()) return;
     const formatted = customSize.trim().toUpperCase();
     if (formData.sizes.includes(formatted)) {
-      alert('هذا المقاس مضاف بالفعل.');
+      showToast('هذا المقاس مضاف بالفعل.', 'warning');
       return;
     }
     setFormData((prev) => ({
@@ -238,7 +240,7 @@ export default function AdminProductsPage() {
 
   const handleRemoveSize = (size: string) => {
     if (formData.sizes.length <= 1) {
-      alert('يجب أن يحتوي المنتج على مقاس واحد على الأقل.');
+      showToast('يجب أن يحتوي المنتج على مقاس واحد على الأقل.', 'warning');
       return;
     }
     setFormData((prev) => ({
@@ -329,8 +331,9 @@ export default function AdminProductsPage() {
       });
       if (!res.ok) throw new Error('Failed to delete');
       setProductsList((prev) => prev.filter((p) => p.id !== id));
+      showToast('تم حذف المنتج بنجاح.', 'success');
     } catch {
-      alert('تعذّر حذف المنتج. حاول مرة أخرى.');
+      showToast('تعذّر حذف المنتج. حاول مرة أخرى.', 'error');
     }
   };
 
@@ -418,8 +421,9 @@ export default function AdminProductsPage() {
         setProductsList((prev) => [product, ...prev]);
       }
       setIsModalOpen(false);
+      showToast(editingProduct ? 'تم تحديث المنتج بنجاح.' : 'تمت إضافة المنتج بنجاح.', 'success');
     } catch {
-      alert('حدث خطأ أثناء حفظ المنتج. يرجى المحاولة مرة أخرى.');
+      showToast('حدث خطأ أثناء حفظ المنتج. يرجى المحاولة مرة أخرى.', 'error');
     } finally {
       setIsSaving(false);
     }

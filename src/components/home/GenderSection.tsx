@@ -11,36 +11,28 @@ export function GenderSection() {
     {
       id: 'men',
       tag: "MEN'S COLLECTION",
-      badge: 'المجموعة الرجالية',
       title: 'تشكيلة الرجال',
-      subtitle: 'هوديز وسويت بانتس قطنية فاخرة تجمع بين الراحة الفائقة والأناقة العصرية',
       href: '/category/men',
-      image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1200&auto=format&fit=crop'
+      image: '/mens-fashion.jpg'
     },
     {
       id: 'women',
       tag: "WOMEN'S COLLECTION",
-      badge: 'المجموعة النسائية',
       title: 'تشكيلة النساء',
-      subtitle: 'تصاميم مريحة وناعمة من الهوديز والسويت بانتس بألوان وقصات راقية',
       href: '/category/women',
       image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1200&auto=format&fit=crop'
     },
     {
       id: 'unisex',
       tag: "UNISEX ATELIER",
-      badge: 'تشكيلة للجنسين',
-      title: 'تشكيلة Unisex',
-      subtitle: 'أطقم وهوديز أوفر سايز محايدة بقصات واسعة عصرية تناسب الجميع',
+      title: 'تشكيلة للجنسين',
       href: '/category/unisex',
-      image: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?q=80&w=1200&auto=format&fit=crop'
+      image: '/unisex-fashion.jpg'
     },
     {
       id: 'perfumes',
       tag: "PERFUMES & OUD",
-      badge: 'تشكيلة العطور',
-      title: 'عطور راقِي (Perfumes)',
-      subtitle: 'توليفات نيش شرقية وفرنسية آسرة بتركيزات عالية وثبات استثنائي يدوم طويلاً',
+      title: ' تشكيلة عطور',
       href: '/category/perfumes',
       image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop'
     }
@@ -56,7 +48,7 @@ export function GenderSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="flex flex-col md:flex-row md:items-end justify-between px-6 mb-4 sm:mb-8 border-b border-stone-300/70 pb-6 gap-4"
+          className="flex flex-col md:flex-row justify-center text-center px-6 mb-4 sm:mb-8 border-b border-stone-300/70 pb-6 gap-4"
         >
           <div className="space-y-1.5">
             <span className="text-xs font-bold text-[#9E866C] tracking-wide uppercase block mb-1">
@@ -74,7 +66,7 @@ export function GenderSection() {
             <Link
               key={item.id}
               href={item.href}
-              className="group relative h-[480px] sm:h-[560px] lg:h-[620px] overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 block bg-stone-900 border-r border-stone-800/60 last:border-r-0"
+              className="group relative h-[480px] sm:h-[560px] lg:h-[620px] overflow-hidden shadow-lg transition-all duration-500 block  border-r border-stone-800/60 last:border-r-0"
             >
               {/* Main Image with smooth zoom */}
               <Image
@@ -86,20 +78,8 @@ export function GenderSection() {
               />
 
               {/* Luxury Overlays */}
-              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/40 to-black/10 transition-opacity duration-500 group-hover:from-stone-950" />
+              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/55 via-stone-950/40 to-black/10 transition-opacity duration-500" />
 
-              {/* Top Tag */}
-              <div className="absolute top-6 right-6 left-6 flex items-center justify-between z-10">
-                <motion.span
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: 0.2 + index * 0.1 }}
-                  className="text-[11px] font-semibold text-stone-200 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20"
-                >
-                  {item.badge}
-                </motion.span>
-              </div>
 
               {/* Bottom Content Area */}
               <motion.div
@@ -109,13 +89,9 @@ export function GenderSection() {
                 transition={{ duration: 0.5, delay: 0.25 + index * 0.15, ease: 'easeOut' }}
                 className="absolute bottom-0 right-0 left-0 p-6 sm:p-8 lg:p-10 text-white space-y-3.5 z-10"
               >
-                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight transition-transform duration-300 group-hover:scale-102">
+                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight transition-transform duration-300 ">
                   {item.title}
                 </h3>
-
-                <p className="text-xs sm:text-sm text-stone-300 line-clamp-2 leading-relaxed font-normal">
-                  {item.subtitle}
-                </p>
 
                 {/* Classic Button */}
                 <div className="pt-2">

@@ -604,7 +604,7 @@ export function Navbar() {
                           : 'text-stone-300 hover:text-white hover:bg-white/5'
                           }`}
                       >
-                        تشكيلة للجنسين (Unisex)
+                        تشكيلة للجنسين
                       </Link>
                       <Link
                         href="/category/perfumes"
@@ -615,7 +615,7 @@ export function Navbar() {
                           : 'text-stone-300 hover:text-white hover:bg-white/5'
                           }`}
                       >
-                        عطور راقِي (Perfumes)
+                        عطور راقِي
                       </Link>
                     </div>
                   </div>

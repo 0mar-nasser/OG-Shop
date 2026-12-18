@@ -9,7 +9,7 @@ export async function FeaturedProducts() {
 
   return (
     <section className="py-8 sm:py-20 bg-[#FBF9F5]" dir="rtl">
-      <div className="max-w-7xl mx-auto">
+      <div className="px-8">
 
         {/* Section Header Matching Mockup */}
         <div className="flex items-end justify-between mb-6 sm:mb-6">

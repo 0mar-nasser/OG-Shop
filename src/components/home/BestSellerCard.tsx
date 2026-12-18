@@ -31,8 +31,6 @@ export function BestSellerCard({ product }: BestSellerCardProps) {
       ? product.images[1]
       : product.images[0] || 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=800';
 
-  const discountAmount = product.discount || (product.oldPrice ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100) : null);
-
   return (
     <div
       className="group relative flex flex-col bg-white rounded-lg border border-stone-200/80 shadow-xs hover:shadow-xl transition-all duration-300 font-sans"
@@ -53,19 +51,10 @@ export function BestSellerCard({ product }: BestSellerCardProps) {
             />
           </Link>
 
-          {/* Top Right: Discount Pill Badge */}
-          {discountAmount && (
-            <div className="absolute top-3 right-3 z-10">
-              <span className="bg-[#E8DCC4]/95 text-[#6E553B] text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-xs shadow-xs">
-                خصم {discountAmount}%
-              </span>
-            </div>
-          )}
-
           {/* Top Left: Circular Wishlist Button */}
           <button
             onClick={handleWishlistToggle}
-            className="absolute top-3 left-3 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/95 backdrop-blur-xs text-stone-700 hover:text-rose-500 hover:bg-white flex items-center justify-center shadow-md transition-all duration-200 z-10 active:scale-90 cursor-pointer"
+            className="absolute top-3 left-3 w-8 h-8  rounded-full bg-white/95 text-stone-700 hover:text-rose-500 hover:bg-white flex items-center justify-center shadow-md transition-all duration-200 z-10 active:scale-90 cursor-pointer"
             aria-label={isFavorited ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
             title={isFavorited ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
           >
@@ -82,7 +71,7 @@ export function BestSellerCard({ product }: BestSellerCardProps) {
           {/* Product Title */}
           <Link
             href={`/products/${product.id}`}
-            className="block text-xs sm:text-[13px] font-bold text-stone-900 hover:text-[#9E866C] transition-colors leading-snug line-clamp-2  mb-2"
+            className="block font-bold text-stone-900 hover:text-[#9E866C] transition-colors leading-snug line-clamp-2  mb-2"
             title={product.name}
           >
             {product.name}
