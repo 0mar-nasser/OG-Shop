@@ -1,19 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe, toStripeAmount } from '@/lib/stripe';
 import { createPendingOrder, attachStripeSessionToOrder } from '@/lib/orders';
+import { getSession } from '@/lib/auth';
+import { z } from 'zod';
+import Stripe from 'stripe';
+
+const checkoutSchema = z.object({
+  customerName: z.string().trim().min(2).max(100), customerEmail: z.string().trim().email().max(254).optional().or(z.literal('')),
+  customerPhone: z.string().trim().min(5).max(30), address: z.string().trim().min(2).max(300).optional(), city: z.string().trim().max(100).optional(),
+  items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().int().min(1).max(50), size: z.string().max(50).optional(), color: z.string().max(80).optional() })).min(1).max(50), couponCode: z.string().trim().max(40).optional(),
+});
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { customerName, customerEmail, customerPhone, address, city, items, couponCode, userId } = body;
-
-    // 1. Basic validation of input
-    if (!customerName || !customerPhone || !items || !Array.isArray(items) || items.length === 0) {
-      return NextResponse.json(
-        { error: 'يرجى تزويد كافة البيانات المطلوبة والمنتجات في السلة.' },
-        { status: 400 }
-      );
-    }
+    const session = await getSession();
+    if (!session) return NextResponse.json({ error: 'يجب تسجيل الدخول أولاً لإتمام الطلب.' }, { status: 401 });
+    const parsed = checkoutSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ error: 'بيانات الطلب غير صحيحة' }, { status: 400 });
+    const { customerName, customerEmail, customerPhone, address, city, items, couponCode } = parsed.data;
 
     const email = (customerEmail && customerEmail.trim()) || `customer-${Date.now()}@example.com`;
 
@@ -28,14 +32,14 @@ export async function POST(req: NextRequest) {
       },
       items,
       couponCode,
-      userId,
+      userId: session.userId === 'env-admin' ? undefined : session.userId,
       paymentMethod: 'STRIPE',
     });
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
     // 3. Build line items for Stripe Checkout
-    const lineItems: any[] = validatedItems.map((item) => {
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = validatedItems.map((item) => {
       // If there is a discount on the order, apply proportional unit discount or display raw unit price
       const unitAmountInAed = item.price;
       return {
@@ -68,8 +72,9 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. Create Stripe Checkout Session
-    const session = await stripe.checkout.sessions.create({
+    const stripeSession = await stripe.checkout.sessions.create({
       mode: 'payment',
+      payment_method_types: ['card'],
       customer_email: email,
       client_reference_id: order.id,
       line_items: lineItems,
@@ -81,17 +86,17 @@ export async function POST(req: NextRequest) {
       cancel_url: `${appUrl}/checkout/cancel`,
     });
 
-    if (!session.url) {
+    if (!stripeSession.url) {
       throw new Error('Failed to generate Stripe Checkout URL');
     }
 
     // 5. Save session ID to order
-    await attachStripeSessionToOrder(order.id, session.id);
+    await attachStripeSessionToOrder(order.id, stripeSession.id);
 
-    console.log(`[Stripe Checkout] Created session ${session.id} for order ${order.orderNumber}`);
+    console.log(`[Stripe Checkout] Created session ${stripeSession.id} for order ${order.orderNumber}`);
 
     return NextResponse.json({
-      url: session.url,
+      url: stripeSession.url,
       orderId: order.id,
       orderNumber: order.orderNumber,
     });

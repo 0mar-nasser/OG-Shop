@@ -116,25 +116,167 @@ export function Navbar() {
     }
   };
 
-  const navLinks = [
+  const [catalogDropdownOpen, setCatalogDropdownOpen] = useState(false);
+  const [hoveredMegaCategory, setHoveredMegaCategory] = useState<'default' | 'men' | 'women' | 'unisex' | 'perfumes' | 'hoodies' | 'sweatpants'>('default');
+  const dropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleMouseEnterCatalog = () => {
+    if (dropdownTimeoutRef.current) {
+      clearTimeout(dropdownTimeoutRef.current);
+    }
+    setCatalogDropdownOpen(true);
+  };
+
+  const handleMouseLeaveCatalog = () => {
+    dropdownTimeoutRef.current = setTimeout(() => {
+      setCatalogDropdownOpen(false);
+      setHoveredMegaCategory('default');
+    }, 150);
+  };
+
+  const megaMenuCards: Record<
+    string,
+    Array<{
+      title: string;
+      desc: string;
+      image: string;
+      href: string;
+    }>
+  > = {
+    default: [
+      {
+        title: 'تصاميم استثنائية',
+        desc: 'نبتكر خارج الصندوق لعشاق التميز والأناقة العصرية.',
+        image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1200&auto=format&fit=crop',
+        href: '/products',
+      },
+      {
+        title: 'القطع الأساسية',
+        desc: 'قطع أساسية مريحة وعملية تناسب إطلالتك في كل مكان.',
+        image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1200&auto=format&fit=crop',
+        href: '/products',
+      },
+    ],
+    men: [
+      {
+        title: 'هوديز رجالي',
+        desc: 'خامات قطنية ثقيلة وقصات أوفر سايز عصرية للشتاء.',
+        image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1200&auto=format&fit=crop',
+        href: '/category/men?sub=هوديز',
+      },
+      {
+        title: 'سويت بانتس رجالي',
+        desc: 'بناطيل قطنية مريحة بقصات حديثة لإطلالة كاجوال يومية.',
+        image: 'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?q=80&w=1200&auto=format&fit=crop',
+        href: '/category/men?sub=سويت بانتس',
+      },
+    ],
+    women: [
+      {
+        title: 'هوديز نسائي',
+        desc: 'قصات أنيقة وألوان دافئة تمنحك الدفء والجاذبية طوال اليوم.',
+        image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1200&auto=format&fit=crop',
+        href: '/category/women?sub=هوديز',
+      },
+      {
+        title: 'سويت بانتس نسائي',
+        desc: 'بناطيل سويت بانتس واسعة ومريحة بجودة فائقة.',
+        image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1200&auto=format&fit=crop',
+        href: '/category/women?sub=سويت بانتس',
+      },
+    ],
+    unisex: [
+      {
+        title: 'هوديز للجنسين',
+        desc: 'تصاميم مينيمال وألوان كلاسيكية تناسب الجميع.',
+        image: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?q=80&w=1200&auto=format&fit=crop',
+        href: '/category/unisex?sub=هوديز',
+      },
+      {
+        title: 'سويت بانتس للجنسين',
+        desc: 'قصات جوغر وفضفاضة مريحة جداً تناسب كل الأوقات.',
+        image: 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?q=80&w=1200&auto=format&fit=crop',
+        href: '/category/unisex?sub=سويت بانتس',
+      },
+    ],
+    perfumes: [
+      {
+        title: 'عطور شرقية وعود ملكي',
+        desc: 'توليفات نيش فواحة من دهن العود المعتق والعنبر والزعفران.',
+        image: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=1200&auto=format&fit=crop',
+        href: '/category/perfumes',
+      },
+      {
+        title: 'عطور فرنسية ومسك نقي',
+        desc: 'نقاء المسك الأبيض والياسمين مع ثبات استثنائي يدوم 24 ساعة.',
+        image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop',
+        href: '/category/perfumes',
+      },
+    ],
+    hoodies: [
+      {
+        title: 'هوديز ثقيل أوفر سايز',
+        desc: 'خامات قطنية 100% ثقيلة ومبطنة لدفء وأناقة لا تضاهى.',
+        image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1200&auto=format&fit=crop',
+        href: '/products?sub=هوديز',
+      },
+      {
+        title: 'هوديز بيسك كلاسيك',
+        desc: 'ألوان سادة كلاسيكية تناسب جميع التنسيقات اليومية.',
+        image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1200&auto=format&fit=crop',
+        href: '/products?sub=هوديز',
+      },
+    ],
+    sweatpants: [
+      {
+        title: 'سويت بانتس جوغر',
+        desc: 'أستك مرن عند الكاحل مع جيوب عميقة وسحاب متين.',
+        image: 'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?q=80&w=1200&auto=format&fit=crop',
+        href: '/products?sub=سويت بانتس',
+      },
+      {
+        title: 'سويت بانتس وايد ليج',
+        desc: 'قصة ستريت فضفاضة ومريحة للاستخدام اليومي والسفر.',
+        image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1200&auto=format&fit=crop',
+        href: '/products?sub=سويت بانتس',
+      },
+    ],
+  };
+
+  interface SubCategoryItem {
+    id: string | number;
+    name: string;
+    queryParam: string; // أو slug الفئة مثل "تيشيرت" أو "سويت بانتس"
+    hoverKey?: 'hoodies' | 'sweatpants' | 'default'; // للربط مع الصور التفاعلية إذا وُجدت
+  }
+
+  // مصفوفة التصنيفات
+  const subCategories: SubCategoryItem[] = [
+    { id: 1, name: 'هوديز وسويت شيرت', queryParam: 'هوديز', hoverKey: 'hoodies' },
+    { id: 2, name: 'تيشيرتات وتوبات', queryParam: 'تيشيرت' },
+    { id: 3, name: 'بناطيل وسويت بانتس', queryParam: 'سويت بانتس', hoverKey: 'sweatpants' },
+    { id: 4, name: "اوفر سايز", queryParam: "over size" },
+  ];
+
+
+  const currentCards = megaMenuCards[hoveredMegaCategory] || megaMenuCards.default;
+
+  const navLinks: { name: string; href: string; isCatalog?: boolean }[] = [
     { name: 'الرئيسية', href: '/' },
-    { name: 'الرجال', href: '/category/men' },
-    { name: 'النساء', href: '/category/women' },
-    { name: 'الأطفال', href: '/category/kids' },
-    { name: 'العروض', href: '/category/sale', highlight: true },
+    { name: 'كاتالوج الملابس', href: '/products', isCatalog: true },
+    { name: 'تواصل معنا', href: '/contact' },
   ];
 
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full transition-all duration-200 ${
-          isScrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-xs border-b border-stone-200/80'
-            : 'bg-white border-b border-stone-100'
-        }`}
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${isScrolled
+          ? 'bg-white/90 backdrop-blur-lg shadow-sm border-b border-stone-200/80'
+          : 'bg-white/95 backdrop-blur-xs border-b border-stone-100'
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20 gap-4">
+          <div className="flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-4">
 
             {/* Mobile Menu Button */}
             <div className="flex items-center lg:hidden">
@@ -155,31 +297,54 @@ export function Navbar() {
                   alt="OFFGRID"
                   width={130}
                   height={90}
-                  className="h-12 sm:h-14 w-auto object-contain transition-transform group-hover:scale-105"
+                  className="h-11 sm:h-14 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
                   priority
                 />
               </Link>
             </div>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-7">
+            <nav className="hidden lg:flex items-center gap-8">
               {navLinks.map((link) => {
-                const isActive = pathname === link.href;
+                const isActive = pathname === link.href || (link.isCatalog && (pathname.startsWith('/products') || pathname.startsWith('/category')));
+
+                if (link.isCatalog) {
+                  return (
+                    <div
+                      key={link.name}
+                      className="relative"
+                      onMouseEnter={handleMouseEnterCatalog}
+                      onMouseLeave={handleMouseLeaveCatalog}
+                    >
+                      <Link
+                        href={link.href}
+                        className={`text-sm font-bold transition-colors relative py-2 flex items-center gap-1.5 ${isActive
+                          ? 'text-stone-950 font-bold'
+                          : 'text-stone-600 hover:text-stone-950'
+                          }`}
+                      >
+                        <span>{link.name}</span>
+                        <ChevronDownIcon size={14} className={`transition-transform duration-200 ${catalogDropdownOpen ? 'rotate-180 text-[#9E866C]' : 'text-stone-400'}`} />
+                        {isActive && (
+                          <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#9E866C] rounded-full" />
+                        )}
+                      </Link>
+                    </div>
+                  );
+                }
+
                 return (
                   <Link
                     key={link.name}
                     href={link.href}
-                    className={`text-sm font-bold transition-colors relative py-1 ${
-                      link.highlight
-                        ? 'text-amber-700 font-bold hover:text-amber-800'
-                        : isActive
-                          ? 'text-stone-950 font-bold'
-                          : 'text-stone-600 hover:text-stone-950'
-                    }`}
+                    className={`text-sm font-bold transition-colors relative py-2 ${isActive
+                      ? 'text-stone-950 font-bold'
+                      : 'text-stone-600 hover:text-stone-950'
+                      }`}
                   >
                     {link.name}
                     {isActive && (
-                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-stone-900 rounded-full" />
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#9E866C] rounded-full" />
                     )}
                   </Link>
                 );
@@ -193,22 +358,36 @@ export function Navbar() {
                 <form onSubmit={handleSearchSubmit} className="relative">
                   <input
                     type="text"
-                    placeholder="ابحث عن قميص، فستان، بنطال..."
+                    placeholder="ابحث عن قميص، بنطال..."
                     value={searchQuery}
                     onFocus={() => searchQuery.trim() && setShowResultsDropdown(true)}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
                       setShowResultsDropdown(true);
                     }}
-                    className="w-56 lg:w-64 bg-stone-100/90 text-stone-900 text-xs py-2 pr-9 pl-4 rounded-full border border-stone-200/60 focus:outline-none focus:ring-2 focus:ring-[#9E866C]/40 focus:bg-white transition-all placeholder:text-stone-400"
+                    className="w-52 lg:w-64 focus:w-64 lg:focus:w-72 bg-stone-100/80 text-stone-900 text-xs py-2 pr-9 pl-8 rounded-full border border-stone-200/70 focus:outline-none focus:ring-2 focus:ring-[#9E866C]/30 focus:border-[#9E866C]/50 focus:bg-white transition-all duration-200 placeholder:text-stone-400"
                   />
                   <button
                     type="submit"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 transition-colors cursor-pointer"
                     aria-label="بحث"
                   >
                     <SearchIcon size={16} />
                   </button>
+                  {searchQuery.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSearchResults([]);
+                        setShowResultsDropdown(false);
+                      }}
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-0.5 rounded-full hover:bg-stone-200/60 transition-colors cursor-pointer"
+                      aria-label="مسح البحث"
+                    >
+                      <CloseIcon size={13} />
+                    </button>
+                  )}
                 </form>
 
                 {/* Live Search Autocomplete Dropdown (Desktop) */}
@@ -244,7 +423,7 @@ export function Navbar() {
                                 src={product.images[0] || '/logo.png'}
                                 alt={product.name}
                                 fill
-                                className="object-cover group-hover:scale-105 transition-transform"
+                                className="object-cover  transition-transform"
                                 sizes="44px"
                               />
                             </div>
@@ -309,12 +488,11 @@ export function Navbar() {
 
               {/* Account Button */}
               <Link
-                href="/account"
-                className={`p-2 text-stone-700 hover:text-stone-900 rounded-full hover:bg-stone-100 transition-colors flex items-center gap-1.5 ${
-                  pathname.startsWith('/account') || pathname.startsWith('/login') || pathname.startsWith('/register')
-                    ? 'text-stone-950 bg-stone-100'
-                    : ''
-                }`}
+                href={isLoggedIn ? '/account' : '/login'}
+                className={`p-2 text-stone-700 hover:text-stone-900 rounded-full hover:bg-stone-100 transition-colors flex items-center gap-1.5 ${pathname.startsWith('/account') || pathname.startsWith('/login') || pathname.startsWith('/register')
+                  ? 'text-stone-950 bg-stone-100'
+                  : ''
+                  }`}
                 aria-label="حسابي"
                 title={isLoggedIn ? `حسابي (${user?.name})` : 'تسجيل الدخول / إنشاء حساب'}
               >
@@ -341,7 +519,7 @@ export function Navbar() {
               >
                 <HeartIcon size={20} fill={wishlistCount > 0 ? '#9E866C' : 'none'} className={wishlistCount > 0 ? 'text-[#9E866C]' : ''} />
                 {wishlistCount > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#9E866C] text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#9E866C] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">
                     {wishlistCount}
                   </span>
                 )}
@@ -350,13 +528,13 @@ export function Navbar() {
               {/* Cart Button */}
               <button
                 onClick={() => setIsCartDrawerOpen(true)}
-                className="p-2 text-stone-700 hover:text-stone-900 rounded-full hover:bg-stone-100 transition-colors relative"
+                className="p-2 text-stone-700 hover:text-stone-900 rounded-full hover:bg-stone-100 transition-colors relative cursor-pointer"
                 aria-label="سلة المشتريات"
                 title="سلة المشتريات"
               >
                 <ShoppingBagIcon size={20} />
                 {totalItemsCount > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-stone-900 text-white text-[10px] font-bold flex items-center justify-center animate-fade-in">
+                  <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-stone-900 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white animate-fade-in">
                     {totalItemsCount}
                   </span>
                 )}
@@ -365,6 +543,151 @@ export function Navbar() {
 
           </div>
         </div>
+
+        {/* Full-Width Dark Mega Menu (Arabic Luxury Style) */}
+        {catalogDropdownOpen && (
+          <div
+            className="hidden lg:block absolute top-full left-0 right-0 w-full bg-[#141210]/95 backdrop-blur-xl text-white border-t border-stone-800/80 shadow-2xl z-50 animate-fade-in"
+            onMouseEnter={handleMouseEnterCatalog}
+            onMouseLeave={handleMouseLeaveCatalog}
+            dir="rtl"
+          >
+            <div className="max-w-7xl mx-auto px-6 lg:px-8 py-8">
+              <div className="grid grid-cols-12 gap-8 items-stretch">
+
+                {/* Column 1: الأقسام الرئيسية */}
+                <div className="col-span-3 space-y-4 flex flex-col justify-between border-l border-stone-800/80 pl-6">
+                  <div>
+                    <span className="text-[11px] font-bold text-[#C8B297] uppercase tracking-widest block mb-4">
+                      الأقسام الرئيسية
+                    </span>
+                    <div className="space-y-1.5">
+                      <Link
+                        href="/products"
+                        onClick={() => setCatalogDropdownOpen(false)}
+                        onMouseEnter={() => setHoveredMegaCategory('default')}
+                        className={`block text-sm font-bold tracking-wide py-2 px-3 rounded-lg transition-all ${hoveredMegaCategory === 'default'
+                          ? 'text-[#E7D8C5] bg-white/10 -translate-x-1'
+                          : 'text-stone-300 hover:text-white hover:bg-white/5'
+                          }`}
+                      >
+                        اكتشف أحدث الإطلالات
+                      </Link>
+                      <Link
+                        href="/category/men"
+                        onClick={() => setCatalogDropdownOpen(false)}
+                        onMouseEnter={() => setHoveredMegaCategory('men')}
+                        className={`block text-sm font-bold tracking-wide py-2 px-3 rounded-lg transition-all ${hoveredMegaCategory === 'men'
+                          ? 'text-[#E7D8C5] bg-white/10 -translate-x-1'
+                          : 'text-stone-300 hover:text-white hover:bg-white/5'
+                          }`}
+                      >
+                        ملابس رجالية
+                      </Link>
+                      <Link
+                        href="/category/women"
+                        onClick={() => setCatalogDropdownOpen(false)}
+                        onMouseEnter={() => setHoveredMegaCategory('women')}
+                        className={`block text-sm font-bold tracking-wide py-2 px-3 rounded-lg transition-all ${hoveredMegaCategory === 'women'
+                          ? 'text-[#E7D8C5] bg-white/10 -translate-x-1'
+                          : 'text-stone-300 hover:text-white hover:bg-white/5'
+                          }`}
+                      >
+                        ملابس نسائية
+                      </Link>
+                      <Link
+                        href="/category/unisex"
+                        onClick={() => setCatalogDropdownOpen(false)}
+                        onMouseEnter={() => setHoveredMegaCategory('unisex')}
+                        className={`block text-sm font-bold tracking-wide py-2 px-3 rounded-lg transition-all ${hoveredMegaCategory === 'unisex'
+                          ? 'text-[#E7D8C5] bg-white/10 -translate-x-1'
+                          : 'text-stone-300 hover:text-white hover:bg-white/5'
+                          }`}
+                      >
+                        تشكيلة للجنسين
+                      </Link>
+                      <Link
+                        href="/category/perfumes"
+                        onClick={() => setCatalogDropdownOpen(false)}
+                        onMouseEnter={() => setHoveredMegaCategory('perfumes')}
+                        className={`block text-sm font-bold tracking-wide py-2 px-3 rounded-lg transition-all ${hoveredMegaCategory === 'perfumes'
+                          ? 'text-[#E7D8C5] bg-white/10 -translate-x-1'
+                          : 'text-stone-300 hover:text-white hover:bg-white/5'
+                          }`}
+                      >
+                        عطور راقِي
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Column 2: تسوق حسب النوع */}
+                <div className="col-span-4 space-y-4 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[11px] font-bold text-[#C8B297] uppercase tracking-widest block mb-4">
+                      تسوق حسب النوع
+                    </span>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {subCategories.map((cat) => (
+                        <Link
+                          key={cat.id}
+                          href={`/products?sub=${cat.queryParam}`}
+                          onClick={() => setCatalogDropdownOpen(false)}
+                          onMouseEnter={() => setHoveredMegaCategory(cat.hoverKey ?? 'default')}
+                          className={`text-sm font-semibold tracking-wide p-3 rounded-xl border transition-all ${hoveredMegaCategory === cat.hoverKey && cat.hoverKey
+                            ? 'text-[#E7D8C5] bg-white/10 border-[#9E866C]/40'
+                            : 'text-stone-300 border-stone-800/70 hover:text-white hover:bg-white/5 hover:border-stone-700'
+                            }`}
+                        >
+                          {cat.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Link
+                    href="/products"
+                    onClick={() => setCatalogDropdownOpen(false)}
+                    className="inline-flex items-center gap-2 text-xs font-bold text-[#C8B297] hover:text-white transition-colors pt-2"
+                  >
+                    <span>تصفح الكاتالوج الكامل</span>
+                    <span aria-hidden="true">←</span>
+                  </Link>
+                </div>
+
+                {/* Column 3: بطاقات الصور التفاعلية */}
+                <div className="col-span-5 grid grid-cols-2 gap-4 h-full min-h-[230px]">
+                  {currentCards.map((card, idx) => (
+                    <Link
+                      key={`${hoveredMegaCategory}-${idx}`}
+                      href={card.href}
+                      onClick={() => setCatalogDropdownOpen(false)}
+                      className="group relative rounded-2xl border border-stone-800/90 h-full w-full overflow-hidden shadow-2xl animate-fade-in block"
+                    >
+                      <Image
+                        src={card.image}
+                        alt={card.title}
+                        fill
+                        sizes="(max-width: 1200px) 250px, 320px"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/35 to-transparent transition-colors duration-300" />
+                      <div className="absolute bottom-0 inset-x-0 p-4 text-right">
+                        <h4 className="text-sm font-bold text-white group-hover:text-[#E7D8C5] transition-colors">
+                          {card.title}
+                        </h4>
+                        <p className="text-[11px] text-stone-300/90 line-clamp-2 mt-1 leading-relaxed">
+                          {card.desc}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Mobile Search Dropdown */}
         {searchOpen && (
@@ -490,30 +813,95 @@ export function Navbar() {
               </button>
             </div>
 
-            <nav className="p-4 flex-1 overflow-y-auto space-y-1">
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href;
-                return (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-colors ${
-                      link.highlight
-                        ? 'bg-amber-50 text-amber-900 font-bold'
-                        : isActive
-                          ? 'bg-stone-100 text-stone-950 font-bold'
-                          : 'text-stone-700 hover:bg-stone-50'
-                    }`}
-                  >
-                    <span>{link.name}</span>
-                    <ChevronDownIcon size={16} className="-rotate-90 text-stone-400" />
-                  </Link>
-                );
-              })}
+            <nav className="p-4 flex-1 overflow-y-auto space-y-2">
+              <Link
+                href="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold transition-colors ${pathname === '/'
+                  ? 'bg-stone-100 text-stone-950'
+                  : 'text-stone-700 hover:bg-stone-50'
+                  }`}
+              >
+                <span>الرئيسية</span>
+                <ChevronDownIcon size={16} className="-rotate-90 text-stone-400" />
+              </Link>
 
-              <div className="pt-6 mt-6 border-t border-stone-100 space-y-2">
+              {/* Catalog Section in Mobile */}
+              <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200/60 space-y-2">
                 <Link
-                  href="/account"
+                  href="/products"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-between font-bold text-sm text-stone-900 px-1"
+                >
+                  <span>كاتالوج الملابس الكامل</span>
+                  <span className="text-xs text-[#9E866C]">عرض الكل ←</span>
+                </Link>
+
+                <div className="pt-2.5 border-t border-stone-200/60 grid grid-cols-2 gap-2 text-center text-xs">
+                  <Link
+                    href="/category/men"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-2.5 bg-white rounded-xl font-semibold text-stone-800 border border-stone-200/80 hover:border-[#9E866C] transition-colors"
+                  >
+                    رجالي
+                  </Link>
+                  <Link
+                    href="/category/women"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-2.5 bg-white rounded-xl font-semibold text-stone-800 border border-stone-200/80 hover:border-[#9E866C] transition-colors"
+                  >
+                    نسائي
+                  </Link>
+                  <Link
+                    href="/category/unisex"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-2.5 bg-white rounded-xl font-semibold text-stone-800 border border-stone-200/80 hover:border-[#9E866C] transition-colors"
+                  >
+                    للجنسين (Unisex)
+                  </Link>
+                  <Link
+                    href="/category/perfumes"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-2.5 bg-[#2B2826] text-[#E7D8C5] rounded-xl font-bold border border-[#2B2826] hover:bg-stone-900 transition-colors"
+                  >
+                    العطور (Perfumes)
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-center text-xs pt-1">
+                  <Link
+                    href="/products?sub=هوديز"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-2.5 bg-stone-900 text-white rounded-xl font-bold hover:bg-stone-800 transition-colors"
+                  >
+                    هوديز (Hoodies)
+                  </Link>
+                  <Link
+                    href="/products?sub=سويت بانتس"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-2.5 bg-stone-900 text-white rounded-xl font-bold hover:bg-stone-800 transition-colors"
+                  >
+                    سويت بانتس
+                  </Link>
+                </div>
+              </div>
+
+              <Link
+                href="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold transition-colors ${pathname === '/contact'
+                  ? 'bg-stone-100 text-stone-950'
+                  : 'text-stone-700 hover:bg-stone-50'
+                  }`}
+              >
+                <span>تواصل معنا</span>
+                <ChevronDownIcon size={16} className="-rotate-90 text-stone-400" />
+              </Link>
+
+              <div className="pt-4 mt-4 border-t border-stone-100 space-y-2">
+                <Link
+                  href={isLoggedIn ? '/account' : '/login'}
+                  onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-stone-700 hover:bg-stone-50 text-sm font-medium"
                 >
                   <div className="flex items-center gap-3">
@@ -528,6 +916,7 @@ export function Navbar() {
                 </Link>
                 <Link
                   href="/wishlist"
+                  onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-stone-700 hover:bg-stone-50 text-sm font-medium"
                 >
                   <div className="flex items-center gap-3">

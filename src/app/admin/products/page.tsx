@@ -16,10 +16,10 @@ import {
   Link as LinkIcon,
 } from 'lucide-react';
 import { Product } from '@/types/product';
-
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_SECRET!;
+import { useToast } from '@/context/ToastContext';
 
 export default function AdminProductsPage() {
+  const { showToast } = useToast();
   const [productsList, setProductsList] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -173,7 +173,7 @@ export default function AdminProductsPage() {
       const exists = prev.colors.some((c) => c.name === preset.name);
       if (exists) {
         if (prev.colors.length <= 1) {
-          alert('يجب أن يحتوي المنتج على لون واحد على الأقل.');
+          showToast('يجب أن يحتوي المنتج على لون واحد على الأقل.', 'warning');
           return prev;
         }
         return { ...prev, colors: prev.colors.filter((c) => c.name !== preset.name) };
@@ -187,7 +187,7 @@ export default function AdminProductsPage() {
     if (!customColorName.trim()) return;
     const exists = formData.colors.some((c) => c.name.trim() === customColorName.trim());
     if (exists) {
-      alert('هذا اللون مضاف بالفعل.');
+      showToast('هذا اللون مضاف بالفعل.', 'warning');
       return;
     }
     setFormData((prev) => ({
@@ -199,7 +199,7 @@ export default function AdminProductsPage() {
 
   const handleRemoveColor = (colorName: string) => {
     if (formData.colors.length <= 1) {
-      alert('يجب أن يحتوي المنتج على لون واحد على الأقل.');
+      showToast('يجب أن يحتوي المنتج على لون واحد على الأقل.', 'warning');
       return;
     }
     setFormData((prev) => ({
@@ -214,7 +214,7 @@ export default function AdminProductsPage() {
       const exists = prev.sizes.includes(size);
       if (exists) {
         if (prev.sizes.length <= 1) {
-          alert('يجب أن يحتوي المنتج على مقاس واحد على الأقل.');
+          showToast('يجب أن يحتوي المنتج على مقاس واحد على الأقل.', 'warning');
           return prev;
         }
         return { ...prev, sizes: prev.sizes.filter((s) => s !== size) };
@@ -228,7 +228,7 @@ export default function AdminProductsPage() {
     if (!customSize.trim()) return;
     const formatted = customSize.trim().toUpperCase();
     if (formData.sizes.includes(formatted)) {
-      alert('هذا المقاس مضاف بالفعل.');
+      showToast('هذا المقاس مضاف بالفعل.', 'warning');
       return;
     }
     setFormData((prev) => ({
@@ -240,7 +240,7 @@ export default function AdminProductsPage() {
 
   const handleRemoveSize = (size: string) => {
     if (formData.sizes.length <= 1) {
-      alert('يجب أن يحتوي المنتج على مقاس واحد على الأقل.');
+      showToast('يجب أن يحتوي المنتج على مقاس واحد على الأقل.', 'warning');
       return;
     }
     setFormData((prev) => ({
@@ -327,12 +327,13 @@ export default function AdminProductsPage() {
     try {
       const res = await fetch(`/api/products/${id}`, {
         method: 'DELETE',
-        headers: { 'x-admin-key': ADMIN_KEY },
+        credentials: 'include',
       });
       if (!res.ok) throw new Error('Failed to delete');
       setProductsList((prev) => prev.filter((p) => p.id !== id));
+      showToast('تم حذف المنتج بنجاح.', 'success');
     } catch {
-      alert('تعذّر حذف المنتج. حاول مرة أخرى.');
+      showToast('تعذّر حذف المنتج. حاول مرة أخرى.', 'error');
     }
   };
 
@@ -370,7 +371,7 @@ export default function AdminProductsPage() {
         // PATCH — update existing product
         const res = await fetch(`/api/products/${editingProduct.id}`, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
           body: JSON.stringify({
             name: formData.name,
             categorySlug: formData.category,
@@ -395,7 +396,7 @@ export default function AdminProductsPage() {
         // POST — create new product
         const res = await fetch('/api/products', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
           body: JSON.stringify({
             name: formData.name,
             categorySlug: formData.category,
@@ -420,8 +421,9 @@ export default function AdminProductsPage() {
         setProductsList((prev) => [product, ...prev]);
       }
       setIsModalOpen(false);
+      showToast(editingProduct ? 'تم تحديث المنتج بنجاح.' : 'تمت إضافة المنتج بنجاح.', 'success');
     } catch {
-      alert('حدث خطأ أثناء حفظ المنتج. يرجى المحاولة مرة أخرى.');
+      showToast('حدث خطأ أثناء حفظ المنتج. يرجى المحاولة مرة أخرى.', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -498,13 +500,13 @@ export default function AdminProductsPage() {
             نسائي
           </button>
           <button
-            onClick={() => setSelectedCategory('kids')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${selectedCategory === 'kids'
+            onClick={() => setSelectedCategory('unisex')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${selectedCategory === 'unisex'
               ? 'bg-stone-900 text-white'
               : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
               }`}
           >
-            أطفال
+            Unisex (للجنسين)
           </button>
         </div>
       </div>
@@ -576,7 +578,7 @@ export default function AdminProductsPage() {
                           ? 'رجالي'
                           : product.category === 'women'
                             ? 'نسائي'
-                            : 'أطفال'}
+                            : 'Unisex'}
                       </span>
                     </td>
 
@@ -683,7 +685,7 @@ export default function AdminProductsPage() {
                   >
                     <option value="men">ملابس رجالية</option>
                     <option value="women">ملابس نسائية</option>
-                    <option value="kids">أطفال</option>
+                    <option value="unisex">تشكيلة للجنسين (Unisex)</option>
                   </select>
                 </div>
 

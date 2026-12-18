@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
+import { AuthCard } from '@/components/auth/AuthCard';
 import {
   ShoppingBagIcon,
   TrashIcon,
@@ -20,6 +21,7 @@ import {
   ShieldCheckIcon,
   TruckIcon
 } from '@/components/common/Icons';
+import { CreditCard, Lock, ShieldCheck, AlertCircle, LogIn } from 'lucide-react';
 
 export default function CartPage() {
   const {
@@ -34,23 +36,36 @@ export default function CartPage() {
   } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { showToast } = useToast();
-  const { user } = useAuth();
+  const { user, isLoggedIn } = useAuth();
 
   const [couponCode, setCouponCode] = useState('');
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isOrderPlaced, setIsOrderPlaced] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
 
-  // Checkout Form State
+  // Checkout Form State (Shipping Details)
   const [formData, setFormData] = useState({
-    fullName: user?.name || 'عمر الأحمد',
+    fullName: user?.name || '',
     email: user?.email || '',
-    phone: user?.phone || '0501234567',
+    phone: user?.phone || '',
     city: 'دبي',
     address: 'شارع بوليفارد الشيخ محمد بن راشد، برج الأناقة',
-    paymentMethod: 'card'
+    paymentMethod: 'card' as 'card' | 'cod'
   });
+
+  // Sync logged in user details to checkout form
+  useEffect(() => {
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        fullName: user.name || prev.fullName,
+        email: user.email || prev.email,
+        phone: user.phone || prev.phone,
+      }));
+    }
+  }, [user]);
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,8 +84,25 @@ export default function CartPage() {
     showToast('تم نقل المنتج إلى قائمة الرغبات', 'success');
   };
 
+  const handleOpenCheckout = () => {
+    if (!isLoggedIn || !user) {
+      showToast('يرجى تسجيل الدخول أو إنشاء حساب لإتمام الطلب ومتابعة الشحنة', 'info');
+      setIsAuthModalOpen(true);
+      return;
+    }
+    setIsCheckoutOpen(true);
+  };
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Enforce Authentication Check
+    if (!isLoggedIn || !user?.id) {
+      showToast('يجب تسجيل الدخول أو إنشاء حساب لإتمام عملية الشراء', 'error');
+      setIsCheckoutOpen(false);
+      setIsAuthModalOpen(true);
+      return;
+    }
 
     if (cart.length === 0) {
       showToast('سلة التسوق فارغة', 'error');
@@ -82,7 +114,7 @@ export default function CartPage() {
       return;
     }
 
-    // Stripe Card Payment Flow
+    // Stripe Hosted Checkout Flow
     if (formData.paymentMethod === 'card') {
       try {
         setIsProcessingPayment(true);
@@ -100,7 +132,7 @@ export default function CartPage() {
             color: item.selectedColor.name,
           })),
           couponCode: appliedCoupon?.code,
-          userId: user?.id,
+          userId: user.id,
         };
 
         const res = await fetch('/api/checkout', {
@@ -117,7 +149,7 @@ export default function CartPage() {
           throw new Error(data.error || 'فشل في إنشاء جلسة الدفع عبر Stripe');
         }
 
-        // Redirect to Stripe Checkout
+        // Redirect user to official Stripe Checkout page
         window.location.href = data.url;
       } catch (err: any) {
         console.error('[Checkout Error]', err);
@@ -127,16 +159,66 @@ export default function CartPage() {
       return;
     }
 
-    // COD Flow
-    const fakeOrderNum = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-    setOrderNumber(fakeOrderNum);
-    setIsOrderPlaced(true);
-    clearCart();
+    // Cash on Delivery (COD) Flow
+    try {
+      setIsProcessingPayment(true);
+
+      const payload = {
+        customerName: formData.fullName.trim(),
+        customerEmail: formData.email || user?.email || `${formData.phone}@raqi-store.com`,
+        customerPhone: formData.phone.trim(),
+        city: formData.city.trim(),
+        address: formData.address.trim(),
+        items: cart.map((item) => ({
+          productId: item.product.id,
+          quantity: item.quantity,
+          size: item.selectedSize,
+          color: item.selectedColor.name,
+        })),
+        couponCode: appliedCoupon?.code,
+        userId: user?.id,
+      };
+
+      const res = await fetch('/api/orders/cod', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.orderNumber) {
+        throw new Error(data.error || 'تعذر تسجيل الطلب، يرجى المحاولة لاحقاً');
+      }
+
+      setOrderNumber(data.orderNumber);
+      setIsOrderPlaced(true);
+      clearCart();
+
+      // Save order number to localStorage for easy tracking
+      try {
+        const stored = localStorage.getItem('raqi_recent_orders');
+        const recentOrders: string[] = stored ? JSON.parse(stored) : [];
+        if (!recentOrders.includes(data.orderNumber)) {
+          recentOrders.unshift(data.orderNumber);
+          localStorage.setItem('raqi_recent_orders', JSON.stringify(recentOrders.slice(0, 10)));
+        }
+      } catch (e) {
+        console.error('Failed to save recent order', e);
+      }
+    } catch (err: any) {
+      console.error('[COD Order Error]', err);
+      showToast(err.message || 'حدث خطأ أثناء حفظ الطلب', 'error');
+    } finally {
+      setIsProcessingPayment(false);
+    }
   };
 
   return (
     <div className="py-8 sm:py-6 bg-[#FAF9F6] min-h-[70vh]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
 
         {/* Page Title & Breadcrumb */}
         <div className="mb-8">
@@ -188,10 +270,10 @@ export default function CartPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link
-                href="/account"
-                className="px-6 py-3 bg-stone-900 text-white text-xs sm:text-sm font-bold rounded-2xl hover:bg-stone-800 transition-colors"
+                href={orderNumber ? `/account?order=${orderNumber}` : '/account'}
+                className="px-6 py-3 bg-stone-900 text-white text-xs sm:text-sm font-bold rounded-2xl hover:bg-stone-800 transition-colors shadow-md"
               >
-                عرض في حسابي وطلباتي
+                متابعة وتتبع الطلب في حسابي
               </Link>
               <Link
                 href="/"
@@ -261,32 +343,34 @@ export default function CartPage() {
                         {item.product.name}
                       </Link>
 
-                      <div className="flex flex-wrap items-center gap-4 text-xs text-stone-500 pt-1">
+                      <div className="text-xs text-stone-500 flex flex-wrap items-center gap-3 pt-1">
                         <span>المقاس: <strong className="text-stone-800">{item.selectedSize}</strong></span>
-                        <span className="flex items-center gap-1.5">
-                          اللون:
+                        <span>•</span>
+                        <div className="flex items-center gap-1">
+                          <span>اللون:</span>
                           <span
-                            className="w-3 h-3 rounded-full inline-block border border-stone-300"
+                            className="w-3 h-3 rounded-full border border-stone-300 inline-block"
                             style={{ backgroundColor: item.selectedColor.hex }}
                           />
                           <strong className="text-stone-800">{item.selectedColor.name}</strong>
-                        </span>
-                        <span className="text-stone-400">|</span>
-                        <span>سعر القطعة: <strong className="text-stone-800">{item.product.price} درهم</strong></span>
+                        </div>
                       </div>
 
-                      {/* Actions: Move to Wishlist & Delete */}
+                      {/* Quick Actions */}
                       <div className="flex items-center gap-4 pt-3 text-xs">
                         <button
                           onClick={() => handleMoveToWishlist(item)}
-                          className="flex items-center gap-1 text-stone-500 hover:text-[#9E866C] transition-colors"
+                          className="text-stone-500 hover:text-[#9E866C] flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           <HeartIcon size={14} />
-                          <span>نقل للمفضلة</span>
+                          <span>نقل إلى المفضلة</span>
                         </button>
                         <button
-                          onClick={() => removeFromCart(item.id)}
-                          className="flex items-center gap-1 text-stone-400 hover:text-red-600 transition-colors"
+                          onClick={() => {
+                            removeFromCart(item.id);
+                            showToast('تمت إزالة المنتج من السلة', 'info');
+                          }}
+                          className="text-red-500 hover:text-red-700 flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           <TrashIcon size={14} />
                           <span>حذف</span>
@@ -294,8 +378,8 @@ export default function CartPage() {
                       </div>
                     </div>
 
-                    {/* Price & Quantity Selector */}
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-4 pt-2 sm:pt-0">
+                    {/* Price & Quantity Controls */}
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3 pt-2 sm:pt-0">
                       <span className="text-base sm:text-lg font-extrabold text-stone-900">
                         {item.product.price * item.quantity} درهم
                       </span>
@@ -425,13 +509,26 @@ export default function CartPage() {
                   </div>
                 </div>
 
+                {/* Auth Requirement Notice if not logged in */}
+                {!isLoggedIn && (
+                  <div className="p-3.5 bg-amber-50 rounded-2xl border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="block font-bold mb-0.5">تسجيل الدخول مطلوب</strong>
+                      <span className="text-[11px] text-amber-700 leading-relaxed">
+                        يجب تسجيل الدخول أو إنشاء حساب لإتمام طلبك وتتبع شحنتك في حسابك.
+                      </span>
+                    </div>
+                  </div>
+                )}
+
                 {/* Checkout Button */}
                 <button
-                  onClick={() => setIsCheckoutOpen(true)}
-                  className="w-full py-4 bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 active:scale-98"
+                  onClick={handleOpenCheckout}
+                  className="w-full py-4 bg-stone-900 hover:bg-[#9E866C] text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
                 >
-                  <span>متابعة إتمام الطلب</span>
-                  <ArrowLeftIcon size={16} />
+                  <span>{isLoggedIn ? 'متابعة إتمام الطلب' : 'تسجيل الدخول وإتمام الطلب'}</span>
+                  {isLoggedIn ? <ArrowLeftIcon size={16} /> : <LogIn className="w-4 h-4" />}
                 </button>
 
                 {/* Security Guarantee */}
@@ -535,8 +632,8 @@ export default function CartPage() {
                   <div className="grid grid-cols-2 gap-2">
                     <label
                       className={`p-3 rounded-xl border flex items-center gap-2 cursor-pointer transition-all ${formData.paymentMethod === 'card'
-                          ? 'border-stone-900 bg-stone-50 font-bold'
-                          : 'border-stone-200'
+                        ? 'border-stone-900 bg-stone-50 font-bold shadow-xs'
+                        : 'border-stone-200 hover:border-stone-300'
                         }`}
                     >
                       <input
@@ -546,13 +643,16 @@ export default function CartPage() {
                         onChange={() => setFormData({ ...formData, paymentMethod: 'card' })}
                         className="accent-stone-900"
                       />
-                      <span>بطاقة بنكية (Stripe)</span>
+                      <span className="flex items-center gap-1.5">
+                        <CreditCard className="w-3.5 h-3.5 text-[#9E866C]" />
+                        <span>بطاقة بنكية (Stripe)</span>
+                      </span>
                     </label>
 
                     <label
                       className={`p-3 rounded-xl border flex items-center gap-2 cursor-pointer transition-all ${formData.paymentMethod === 'cod'
-                          ? 'border-stone-900 bg-stone-50 font-bold'
-                          : 'border-stone-200'
+                        ? 'border-stone-900 bg-stone-50 font-bold shadow-xs'
+                        : 'border-stone-200 hover:border-stone-300'
                         }`}
                     >
                       <input
@@ -566,6 +666,33 @@ export default function CartPage() {
                     </label>
                   </div>
                 </div>
+
+                {/* Stripe Hosted Checkout Notice */}
+                {formData.paymentMethod === 'card' && (
+                  <div className="p-4 bg-stone-50/90 rounded-2xl border border-stone-200 space-y-2 animate-in fade-in duration-200">
+                    <div className="flex items-center justify-between pb-1.5 border-b border-stone-200/80">
+                      <div className="flex items-center gap-1.5 text-stone-800 font-bold text-xs">
+                        <Lock className="w-3.5 h-3.5 text-[#9E866C]" />
+                        <span>بوابة دفع Stripe الآمنة</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-extrabold bg-white border border-stone-200 px-1.5 py-0.5 rounded text-emerald-800">
+                          مدى
+                        </span>
+                        <span className="text-[10px] font-extrabold bg-white border border-stone-200 px-1.5 py-0.5 rounded text-blue-800">
+                          Visa
+                        </span>
+                        <span className="text-[10px] font-extrabold bg-white border border-stone-200 px-1.5 py-0.5 rounded text-red-600">
+                          Mastercard
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-[11px] text-stone-600 leading-relaxed">
+                      🔒 سيتم تحويلك مباشرة إلى صفحة الدفع الرسمية والمشفرة من <strong>Stripe</strong> لإدخال بيانات بطاقتك وإتمام العملية بأعلى معايير الأمان العالمية.
+                    </p>
+                  </div>
+                )}
 
                 {/* Total Preview in modal */}
                 <div className="p-3 bg-stone-50 rounded-xl flex items-center justify-between text-stone-900 font-bold">
@@ -582,11 +709,11 @@ export default function CartPage() {
                     {isProcessingPayment ? (
                       <>
                         <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>جاري تحويلك إلى بوابة الدفع الآمنة...</span>
+                        <span>جاري تحويلك إلى صفحة Stripe الآمنة...</span>
                       </>
                     ) : (
                       <>
-                        <span>{formData.paymentMethod === 'card' ? 'الدفع الآن عبر Stripe' : 'تأكيد الطلب الآن'}</span>
+                        <span>{formData.paymentMethod === 'card' ? 'الانتقال للدفع الآمن عبر Stripe' : 'تأكيد الطلب الآن'}</span>
                         <ArrowLeftIcon size={16} />
                       </>
                     )}
@@ -599,6 +726,41 @@ export default function CartPage() {
         </div>
       )}
 
+      {/* Auth Modal (Login / Register) when user is not logged in */}
+      {isAuthModalOpen && (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <div
+            className="fixed inset-0 bg-stone-900/60 backdrop-blur-xs transition-opacity"
+            onClick={() => setIsAuthModalOpen(false)}
+          />
+
+          <div className="flex min-h-full items-center justify-center p-4 text-center">
+            <div className="relative transform overflow-hidden rounded-3xl bg-[#FAF7F2] text-right shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md p-4 sm:p-6 border border-stone-200">
+              <div className="flex items-center justify-between pb-3 mb-2 border-b border-stone-200/80">
+                <span className="text-xs font-bold text-stone-800">
+                  تسجيل الدخول لمتابعة الشراء
+                </span>
+                <button
+                  onClick={() => setIsAuthModalOpen(false)}
+                  className="p-1.5 rounded-xl hover:bg-stone-200 text-stone-400 hover:text-stone-700 transition-colors cursor-pointer"
+                >
+                  <CloseIcon size={18} />
+                </button>
+              </div>
+
+              <AuthCard
+                initialMode="login"
+                onSuccess={() => {
+                  setIsAuthModalOpen(false);
+                  setIsCheckoutOpen(true);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
+
