@@ -1,6 +1,7 @@
 import prisma from './prisma';
 import { Prisma } from '@prisma/client';
 import { Product, CategorySlug } from '@/types/product';
+import { PRODUCTS as STATIC_PRODUCTS } from '@/data/products';
 
 // ─── Type helper ────────────────────────────────────────────────
 type DbProduct = Prisma.ProductGetPayload<{
@@ -9,29 +10,63 @@ type DbProduct = Prisma.ProductGetPayload<{
 
 /** Map a Prisma DB row to the frontend Product type */
 function mapProduct(p: DbProduct): Product {
+  let colors: { name: string; hex: string }[] = [];
+  if (Array.isArray(p.colors)) {
+    colors = p.colors as { name: string; hex: string }[];
+  } else if (typeof p.colors === 'string') {
+    try {
+      const parsed = JSON.parse(p.colors);
+      colors = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      colors = [];
+    }
+  } else if (p.colors && typeof p.colors === 'object') {
+    colors = Object.values(p.colors) as { name: string; hex: string }[];
+  }
+  if (!colors || colors.length === 0) {
+    colors = [{ name: 'افتراضي', hex: '#1C1917' }];
+  }
+
+  let sizes: string[] = [];
+  if (Array.isArray(p.sizes)) {
+    sizes = p.sizes;
+  } else if (typeof p.sizes === 'string') {
+    try {
+      const parsed = JSON.parse(p.sizes);
+      sizes = Array.isArray(parsed) ? parsed : [p.sizes];
+    } catch {
+      sizes = [p.sizes];
+    }
+  }
+  if (!sizes || sizes.length === 0) {
+    sizes = ['Free Size'];
+  }
+
+  const images = Array.isArray(p.images) && p.images.length > 0 ? p.images : ['https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=800'];
+
   return {
     id: p.id,
     name: p.name,
-    category: p.category.slug as CategorySlug,
-    categoryName: p.category.name,
-    subcategory: p.subcategory,
-    price: p.price,
-    oldPrice: p.oldPrice ?? undefined,
-    discount: p.discount ?? undefined,
-    images: p.images,
-    colors: p.colors as { name: string; hex: string }[],
-    sizes: p.sizes,
-    rating: p.rating,
-    reviewsCount: p.reviewsCount,
-    description: p.description,
-    shortDescription: p.shortDescription,
-    material: p.material,
-    careInstructions: p.careInstructions,
-    inStock: p.inStock,
-    isNew: p.isNew,
-    isBestSeller: p.isBestSeller,
-    featured: p.featured,
-    sku: p.sku,
+    category: (p.category?.slug || 'men') as CategorySlug,
+    categoryName: p.category?.name || 'عام',
+    subcategory: p.subcategory || 'general',
+    price: Number(p.price) || 0,
+    oldPrice: p.oldPrice ? Number(p.oldPrice) : undefined,
+    discount: p.discount ? Number(p.discount) : undefined,
+    images,
+    colors,
+    sizes,
+    rating: Number(p.rating) || 5,
+    reviewsCount: Number(p.reviewsCount) || 0,
+    description: p.description || '',
+    shortDescription: p.shortDescription || '',
+    material: p.material || '',
+    careInstructions: Array.isArray(p.careInstructions) ? p.careInstructions : [],
+    inStock: Boolean(p.inStock),
+    isNew: Boolean(p.isNew),
+    isBestSeller: Boolean(p.isBestSeller),
+    featured: Boolean(p.featured),
+    sku: p.sku || `SKU-${p.id}`,
   };
 }
 
@@ -41,87 +76,125 @@ const INCLUDE_CATEGORY = { include: { category: true } } as const;
 
 /** جلب كل المنتجات النشطة */
 export async function getProducts(): Promise<Product[]> {
-  const products = await prisma.product.findMany({
-    where: { isActive: true },
-    orderBy: { createdAt: 'desc' },
-    ...INCLUDE_CATEGORY,
-  });
-  return products.map(mapProduct);
+  try {
+    const products = await prisma.product.findMany({
+      where: { isActive: true },
+      orderBy: { createdAt: 'desc' },
+      ...INCLUDE_CATEGORY,
+    });
+    if (products && products.length > 0) {
+      return products.map(mapProduct);
+    }
+  } catch (err) {
+    console.error('[getProducts Error]', err);
+  }
+  return STATIC_PRODUCTS;
 }
 
 /** جلب منتج واحد بالـ id */
 export async function getProductById(id: string): Promise<Product | null> {
-  const p = await prisma.product.findFirst({
-    where: { id, isActive: true },
-    ...INCLUDE_CATEGORY,
-  });
-  return p ? mapProduct(p) : null;
+  try {
+    const p = await prisma.product.findFirst({
+      where: { id, isActive: true },
+      ...INCLUDE_CATEGORY,
+    });
+    if (p) return mapProduct(p);
+  } catch (err) {
+    console.error('[getProductById Error]', err);
+  }
+  return STATIC_PRODUCTS.find((p) => p.id === id) || null;
 }
 
 /** جلب منتج واحد بالـ slug */
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  const p = await prisma.product.findFirst({
-    where: { slug, isActive: true },
-    ...INCLUDE_CATEGORY,
-  });
-  return p ? mapProduct(p) : null;
+  try {
+    const p = await prisma.product.findFirst({
+      where: { slug, isActive: true },
+      ...INCLUDE_CATEGORY,
+    });
+    if (p) return mapProduct(p);
+  } catch (err) {
+    console.error('[getProductBySlug Error]', err);
+  }
+  return STATIC_PRODUCTS.find((p) => p.id === slug) || null;
 }
 
 /** جلب منتجات فئة معينة */
 export async function getProductsByCategory(
   categorySlug: string
 ): Promise<Product[]> {
-  if (categorySlug === 'sale') {
+  try {
+    if (categorySlug === 'sale') {
+      const products = await prisma.product.findMany({
+        where: { isActive: true, discount: { gt: 0 } },
+        orderBy: { discount: 'desc' },
+        ...INCLUDE_CATEGORY,
+      });
+      if (products && products.length > 0) return products.map(mapProduct);
+      return STATIC_PRODUCTS.filter((p) => (p.discount ?? 0) > 0);
+    }
+
     const products = await prisma.product.findMany({
-      where: { isActive: true, discount: { gt: 0 } },
-      orderBy: { discount: 'desc' },
+      where: {
+        isActive: true,
+        category: { slug: categorySlug },
+      },
+      orderBy: { createdAt: 'desc' },
       ...INCLUDE_CATEGORY,
     });
-    return products.map(mapProduct);
+    if (products && products.length > 0) return products.map(mapProduct);
+  } catch (err) {
+    console.error('[getProductsByCategory Error]', err);
   }
-
-  const products = await prisma.product.findMany({
-    where: {
-      isActive: true,
-      category: { slug: categorySlug },
-    },
-    orderBy: { createdAt: 'desc' },
-    ...INCLUDE_CATEGORY,
-  });
-  return products.map(mapProduct);
+  return STATIC_PRODUCTS.filter((p) => p.category === categorySlug);
 }
 
 /** جلب الـ Best Sellers */
 export async function getBestSellerProducts(limit = 8): Promise<Product[]> {
-  const products = await prisma.product.findMany({
-    where: { isActive: true, isBestSeller: true },
-    take: limit,
-    orderBy: { rating: 'desc' },
-    ...INCLUDE_CATEGORY,
-  });
-  return products.map(mapProduct);
+  try {
+    const products = await prisma.product.findMany({
+      where: { isActive: true, isBestSeller: true },
+      take: limit,
+      orderBy: { rating: 'desc' },
+      ...INCLUDE_CATEGORY,
+    });
+    if (products && products.length > 0) return products.map(mapProduct);
+  } catch (err) {
+    console.error('[getBestSellerProducts Error]', err);
+  }
+  return STATIC_PRODUCTS.filter((p) => p.isBestSeller).slice(0, limit);
 }
 
 /** جلب المنتجات الجديدة */
 export async function getNewProducts(limit = 4): Promise<Product[]> {
-  const products = await prisma.product.findMany({
-    where: { isActive: true, isNew: true },
-    take: limit,
-    orderBy: { createdAt: 'desc' },
-    ...INCLUDE_CATEGORY,
-  });
-  return products.map(mapProduct);
+  try {
+    const products = await prisma.product.findMany({
+      where: { isActive: true, isNew: true },
+      take: limit,
+      orderBy: { createdAt: 'desc' },
+      ...INCLUDE_CATEGORY,
+    });
+    if (products && products.length > 0) return products.map(mapProduct);
+  } catch (err) {
+    console.error('[getNewProducts Error]', err);
+  }
+  return STATIC_PRODUCTS.filter((p) => p.isNew).slice(0, limit);
 }
 
 /** جلب المنتجات المميزة */
 export async function getFeaturedProducts(limit = 8): Promise<Product[]> {
-  const products = await prisma.product.findMany({
-    where: { isActive: true, featured: true },
-    take: limit,
-    orderBy: { rating: 'desc' },
-    ...INCLUDE_CATEGORY,
-  });
-  return products.map(mapProduct);
+  try {
+    const products = await prisma.product.findMany({
+      where: { isActive: true, featured: true },
+      take: limit,
+      orderBy: { rating: 'desc' },
+      ...INCLUDE_CATEGORY,
+    });
+    if (products && products.length > 0) return products.map(mapProduct);
+  } catch (err) {
+    console.error('[getFeaturedProducts Error]', err);
+  }
+  return STATIC_PRODUCTS.filter((p) => p.featured).slice(0, limit);
 }
 
 /** بحث داخل قاعدة البيانات مع فلاتر اختيارية */

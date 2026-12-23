@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { searchProducts, createProduct } from '@/lib/products';
+import { getAdminSession } from '@/lib/auth';
 
 // ─── GET /api/products ───────────────────────────────────────────
 // Supports: ?q=&category=&featured=&isNew=&isBestSeller=
@@ -30,8 +31,7 @@ export async function GET(request: NextRequest) {
 // ─── POST /api/products (Admin only) ────────────────────────────
 export async function POST(request: NextRequest) {
   // Admin protection
-  const adminKey = request.headers.get('x-admin-key');
-  if (!adminKey || adminKey !== process.env.ADMIN_SECRET) {
+  if (!await getAdminSession()) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

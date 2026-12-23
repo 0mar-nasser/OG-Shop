@@ -1,124 +1,130 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import Link from 'next/link';
-import { ArrowLeftIcon } from '../common/Icons';
-
-import { Autoplay, Pagination, Navigation, EffectFade } from "swiper/modules";
+import Link from "next/link";
+import { Autoplay, Pagination, EffectFade } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
+import { ArrowLeftIcon } from "../common/Icons";
 
 import "swiper/css";
 import "swiper/css/pagination";
-import "swiper/css/navigation";
 import "swiper/css/effect-fade";
 
 const slides = [
-    {
-        id: 1,
-        image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1600&auto=format&fit=crop",
-        tag: "مجموعة الموسم الجديد 2026",
-        title: "اكتشف إطلالتك الجديدة وتألق بأناقة",
-        description: "أزياء استثنائية تجمع بين البساطة الراقية وأجود الخامات الطبيعية، صُممت لتمنحك مظهراً واثقاً ومريحاً طوال اليوم.",
-        primaryLink: "/category/women",
-        primaryText: "تسوق للنساء",
-        secondaryLink: "/products",
-        secondaryText: "كل المنتجات",
-    },
-    {
-        id: 2,
-        image: "https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?q=80&w=1600&auto=format&fit=crop",
-        tag: "تشكيلة رجالية حصرية",
-        title: "أناقة عصرية تواكب أسلوب حياتك",
-        description: "تشكيلة راقية من البدل والقمصان الكلاسيكية والكاجوال لإطلالة مميزة تليق بحضورك في كل مناسبة.",
-        primaryLink: "/category/men",
-        primaryText: "تسوق للرجال",
-        secondaryLink: "/products",
-        secondaryText: "كل المنتجات",
-    },
-    {
-        id: 3,
-        image: "https://images.unsplash.com/photo-1519457431-44ccd64a579b?q=80&w=1600&auto=format&fit=crop",
-        tag: "تشكيلة أطفال مبهجة",
-        title: "راحة وأناقة لأوقات صغاركم الممتعة",
-        description: "تصاميم مرحة وخامات قطنية فائقة النعومة لتمنح أطفالكم حرية الحركة والانتعاش طوال اليوم.",
-        primaryLink: "/category/kids",
-        primaryText: "تسوق للأطفال",
-        secondaryLink: "/products",
-        secondaryText: "كل المنتجات",
-    },
+  {
+    id: 1,
+    image: "/uploads/Hoodie.jpeg",
+    title: "هوديز وسويت بانتس",
+    primaryLink: "/category/men",
+    primaryText: "تسوق للرجال",
+    secondaryLink: "/products",
+    secondaryText: "كل المنتجات",
+  },
+  {
+    id: 2,
+    image: "/uploads/Hoodie.jpeg",
+    title: "ستايل مريح يناسب كل يوم",
+    primaryLink: "/category/women",
+    primaryText: "تسوق للنساء",
+    secondaryLink: "/products",
+    secondaryText: "كل المنتجات",
+  },
+  {
+    id: 3,
+    image: "/uploads/classic-pants.jpeg",
+    title: "تصاميم أوفر سايز تناسب الجميع",
+    primaryLink: "/category/unisex",
+    primaryText: "تسوق تشكيلة للجنسين",
+    secondaryLink: "/products",
+    secondaryText: "كل المنتجات",
+  },
 ];
 
 export default function HeroSlider() {
-    return (
-        <section className="relative h-[600px] w-full overflow-hidden">
-            <Swiper
-                modules={[Autoplay, Pagination, Navigation, EffectFade]}
-                effect="fade"
-                fadeEffect={{ crossFade: true }}
-                loop
-                autoplay={{
-                    delay: 5000,
-                    disableOnInteraction: false,
-                }}
-                pagination={{
-                    clickable: true,
-                }}
-                // navigation
-                className="h-full w-full"
-            >
-                {slides.map((slide) => (
-                    <SwiperSlide key={slide.id}>
-                        <div className="relative h-full w-full overflow-hidden bg-stone-900 text-white min-h-[480px] sm:min-h-[540px] flex items-center shadow-xl">
-                            <div className="absolute inset-0 bg-gradient-to-l from-stone-950/90 via-stone-950/60 to-transparent z-[1]" />
-                            <Image
-                                src={slide.image}
-                                alt={slide.title}
-                                fill
-                                priority={slide.id === 1}
-                                className="object-cover"
-                            />
+  const [activeIndex, setActiveIndex] = useState(0);
 
-                            {/* Overlay */}
-                            <div className="absolute inset-0 bg-black/30 z-[1]" />
+  return (
+    <section
+      className="relative h-[90vh] w-full overflow-hidden "
+      aria-label="عروض السلايدر الرئيسية"
+    >
+      <Swiper
+        modules={[Autoplay, Pagination, EffectFade]}
+        effect="fade"
+        fadeEffect={{ crossFade: true }}
+        loop
+        speed={850}
+        autoplay={{
+          delay: 5500,
+          disableOnInteraction: false,
+        }}
+        pagination={{
+          clickable: true,
+          renderBullet: (index, className) =>
+            `<button class="${className}" aria-label="عرض الشريحة ${index + 1}" type="button"></button>`,
+        }}
+        onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
+        className="h-full w-full hero-slider-swiper"
+      >
+        {slides.map((slide, index) => {
+          const isActive = activeIndex === index;
+          return (
+            <SwiperSlide key={slide.id}>
+              <div className="relative h-full w-full overflow-hidden bg-[#141210] text-white">
+                <Image
+                  src={slide.image}
+                  alt={slide.title}
+                  fill
+                  priority={slide.id === 1}
+                  sizes="100vw"
+                  className={`object-cover object-center transition-transform duration-[7000ms] ease-out`}
+                />
 
-                            {/* Content */}
-                            <div className="absolute inset-0 flex items-center z-[2]">
-                                <div className="container mx-auto px-4 sm:px-6 lg:px-12">
-                                    <div className="max-w-2xl text-white space-y-4">
-                                        <span className="inline-block text-xs uppercase tracking-widest text-[#D4BFA7] font-bold bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15">
-                                            {slide.tag}
-                                        </span>
-                                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                                            {slide.title}
-                                        </h1>
+                <div className="absolute inset-0 bg-gradient-to-r from-[#141210]/75 via-[#141210]/50 to-[#141210]/10 z-[1]" />
 
-                                        <p className="text-sm sm:text-base text-stone-300 leading-relaxed max-w-md font-normal">
-                                            {slide.description}
-                                        </p>
-                                        <div className="flex flex-wrap items-center gap-3 pt-3">
-                                            <Link
-                                                href={slide.primaryLink}
-                                                className="px-6 py-3.5 bg-white text-stone-900 text-xs sm:text-sm font-bold rounded-2xl hover:bg-stone-100 transition-all flex items-center gap-2 shadow-lg active:scale-95"
-                                            >
-                                                <span>{slide.primaryText}</span>
-                                                <ArrowLeftIcon size={16} />
-                                            </Link>
+                <div
+                  className="absolute inset-x-0 bottom-0 z-[2] grid grid-cols-2 px-6 pb-10 sm:px-10 sm:pb-16 lg:pb-32"
+                  dir="ltr"
+                >
+                  <div className="flex justify-center items-start">
+                    <div
+                      className={`max-w-xl ${
+                        isActive ? "hero-content-active" : "opacity-0"
+                      }`}
+                    >
+                      <h1 className="hero-content-item hero-content-delay-2 mt-5 text-[2.5rem] font-extrabold text-white tracking-tight leading-[1.12] text-balance">
+                        {slide.title}
+                      </h1>
 
-                                            <Link
-                                                href={slide.secondaryLink}
-                                                className="px-6 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-xs sm:text-sm font-semibold rounded-2xl border border-white/25 transition-all"
-                                            >
-                                                {slide.secondaryText}
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                      <div className="hero-content-item hero-content-delay-4 flex flex-wrap items-center gap-3 mt-7 justify-end">
+                        <Link
+                          href={slide.secondaryLink}
+                          className="min-h-12 px-6 sm:px-7 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-xs sm:text-sm font-semibold rounded-full border border-white/30 transition-all duration-300 flex items-center justify-center active:scale-[0.97]"
+                        >
+                          {slide.secondaryText}
+                        </Link>
 
-                        </div>
-                    </SwiperSlide>
-                ))}
-            </Swiper>
-        </section>
-    );
+                        <Link
+                          href={slide.primaryLink}
+                          className="group min-h-12 px-6 sm:px-7 bg-[#E7D8C5] text-[#1C1917] text-xs sm:text-sm font-bold rounded-full hover:bg-white transition-all duration-300 flex items-center justify-center gap-2 shadow-[0_14px_35px_rgba(0,0,0,0.22)] active:scale-[0.97]"
+                        >
+                          <ArrowLeftIcon
+                            size={16}
+                            className="transition-transform duration-300 group-hover:-translate-x-1"
+                          />
+                          <span>{slide.primaryText}</span>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                  <div aria-hidden="true" />
+                </div>
+              </div>
+            </SwiperSlide>
+          );
+        })}
+      </Swiper>
+    </section>
+  );
 }

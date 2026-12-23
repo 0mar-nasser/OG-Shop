@@ -29,72 +29,41 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const AUTH_STORAGE_KEY = 'raqi_user_session';
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToast();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load user from storage on mount
+  // The server-side HttpOnly session cookie is the source of truth.
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(AUTH_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setUser(parsed);
-      }
-    } catch (e) {
-      console.error('Failed to load user session', e);
-    } finally {
-      setIsLoading(false);
-    }
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then(async (response) => (response.ok ? (await response.json()).user : null))
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setIsLoading(false));
   }, []);
 
   const login = async (email: string, password: string, rememberMe = true): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true);
     try {
-      // Simulate network request delay for realistic feel
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
       if (!email || !password) {
         return { success: false, error: 'يرجى إدخال البريد الإلكتروني وكلمة المرور' };
       }
 
-      if (password.length < 6) {
-        return { success: false, error: 'كلمة المرور يجب ألا تقل عن 6 أحرف' };
+      if (password.length < 8) {
+        return { success: false, error: 'كلمة المرور يجب ألا تقل عن 8 أحرف' };
       }
 
-      // Format name from email or default
-      const nameFromEmail = email.split('@')[0];
-      const capitalizedName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
-
-      const authenticatedUser: UserProfile = {
-        id: `user-${Date.now().toString().slice(-6)}`,
-        name: email === 'omar.ahmad@example.com' ? 'عمر الأحمد' : capitalizedName,
-        firstName: email === 'omar.ahmad@example.com' ? 'عمر' : capitalizedName,
-        lastName: email === 'omar.ahmad@example.com' ? 'الأحمد' : '',
-        email: email.toLowerCase().trim(),
-        phone: '+971 50 123 4567',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
-        role: email.includes('admin') ? 'ADMIN' : 'CUSTOMER',
-        gender: 'male',
-        birthdate: '1995-04-15',
-        createdAt: new Date().toISOString()
-      };
-
+      const response = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ email, password, rememberMe }) });
+      const data = await response.json();
+      if (!response.ok) return { success: false, error: data.error || 'تعذر تسجيل الدخول' };
+      const authenticatedUser = data.user as UserProfile;
       setUser(authenticatedUser);
-
-      if (rememberMe) {
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authenticatedUser));
-      } else {
-        sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authenticatedUser));
-      }
 
       showToast(`مرحباً بعودتك، ${authenticatedUser.name}!`, 'success');
       return { success: true };
-    } catch (err: any) {
-      const errorMsg = err.message || 'تعذر تسجيل الدخول، يرجى المحاولة لاحقاً';
+    } catch {
+      const errorMsg = 'تعذر الاتصال بالخادم، يرجى المحاولة لاحقاً';
       showToast(errorMsg, 'error');
       return { success: false, error: errorMsg };
     } finally {
@@ -110,41 +79,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   ): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 900));
-
       if (!name.trim()) {
         return { success: false, error: 'يرجى إدخال الاسم الكامل' };
       }
       if (!email || !email.includes('@')) {
         return { success: false, error: 'يرجى إدخال بريد إلكتروني صالح' };
       }
-      if (!password || password.length < 6) {
-        return { success: false, error: 'كلمة المرور يجب أن تتكون من 6 خانات على الأقل' };
+      if (!password || password.length < 8) {
+        return { success: false, error: 'كلمة المرور يجب أن تتكون من 8 خانات على الأقل' };
       }
 
-      const nameParts = name.trim().split(' ');
-      const firstName = nameParts[0] || name;
-      const lastName = nameParts.slice(1).join(' ') || '';
-
-      const newUser: UserProfile = {
-        id: `user-${Date.now().toString().slice(-6)}`,
-        name: name.trim(),
-        firstName,
-        lastName,
-        email: email.toLowerCase().trim(),
-        phone: phone?.trim() || '+971 50 000 0000',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
-        role: 'CUSTOMER',
-        createdAt: new Date().toISOString()
-      };
-
+      const response = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ name, email, password, phone }) });
+      const data = await response.json();
+      if (!response.ok) return { success: false, error: data.error || 'تعذر إنشاء الحساب' };
+      const newUser = data.user as UserProfile;
       setUser(newUser);
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(newUser));
 
-      showToast(`تم إنشاء حسابك بنجاح! أهلاً بك في راقِي، ${firstName}`, 'success');
+      showToast(`تم إنشاء حسابك بنجاح! أهلاً بك في راقِي، ${newUser.name}`, 'success');
       return { success: true };
-    } catch (err: any) {
-      const errorMsg = err.message || 'حدث خطأ أثناء إنشاء الحساب';
+    } catch {
+      const errorMsg = 'حدث خطأ أثناء إنشاء الحساب';
       showToast(errorMsg, 'error');
       return { success: false, error: errorMsg };
     } finally {
@@ -154,8 +108,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem(AUTH_STORAGE_KEY);
-    sessionStorage.removeItem(AUTH_STORAGE_KEY);
+    void fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     showToast('تم تسجيل الخروج بنجاح. نراك قريباً!', 'info');
   };
 
@@ -163,7 +116,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!user) return false;
     const updated = { ...user, ...data };
     setUser(updated);
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(updated));
     showToast('تم حفظ وتحديث بيانات الملف الشخصي بنجاح', 'success');
     return true;
   };

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getProductById, updateProduct, deactivateProduct } from '@/lib/products';
+import { getAdminSession } from '@/lib/auth';
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -23,8 +24,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 
 // ─── PATCH /api/products/[id] (Admin only) ───────────────────────
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
-  const adminKey = request.headers.get('x-admin-key');
-  if (!adminKey || adminKey !== process.env.ADMIN_SECRET) {
+  if (!await getAdminSession()) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -49,8 +49,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
 // ─── DELETE /api/products/[id] (Admin only — Soft Delete) ────────
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
-  const adminKey = request.headers.get('x-admin-key');
-  if (!adminKey || adminKey !== process.env.ADMIN_SECRET) {
+  if (!await getAdminSession()) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
