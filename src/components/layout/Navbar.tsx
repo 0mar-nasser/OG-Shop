@@ -563,17 +563,6 @@ export function Navbar() {
                     </span>
                     <div className="space-y-1.5">
                       <Link
-                        href="/products"
-                        onClick={() => setCatalogDropdownOpen(false)}
-                        onMouseEnter={() => setHoveredMegaCategory('default')}
-                        className={`block text-sm font-bold tracking-wide py-2 px-3 rounded-lg transition-all ${hoveredMegaCategory === 'default'
-                          ? 'text-[#E7D8C5] bg-white/10 -translate-x-1'
-                          : 'text-stone-300 hover:text-white hover:bg-white/5'
-                          }`}
-                      >
-                        اكتشف أحدث الإطلالات
-                      </Link>
-                      <Link
                         href="/category/men"
                         onClick={() => setCatalogDropdownOpen(false)}
                         onMouseEnter={() => setHoveredMegaCategory('men')}

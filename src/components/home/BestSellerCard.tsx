@@ -33,7 +33,7 @@ export function BestSellerCard({ product }: BestSellerCardProps) {
 
   return (
     <div
-      className="group relative flex flex-col bg-white rounded-lg border border-stone-200/80 shadow-xs hover:shadow-xl transition-all duration-300 font-sans"
+      className="group relative flex flex-col bg-white rounded-lg border border-stone-200/80 shadow-xs transition-all duration-300 font-sans"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       dir="rtl"

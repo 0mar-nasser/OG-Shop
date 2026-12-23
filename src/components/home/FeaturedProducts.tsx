@@ -5,7 +5,7 @@ import { BestSellerCard } from './BestSellerCard';
 import { ArrowLeft } from 'lucide-react';
 
 export async function FeaturedProducts() {
-  const bestSellers = await getBestSellerProducts(4);
+  const bestSellers = await getBestSellerProducts(8);
 
   return (
     <section className="py-8 sm:py-20 bg-[#FBF9F5]" dir="rtl">
@@ -15,9 +15,6 @@ export async function FeaturedProducts() {
         <div className="flex items-end justify-between mb-6 sm:mb-6">
           {/* Right side: Titles */}
           <div>
-            <span className="text-xs sm:text-sm font-bold text-[#9E866C] tracking-wide uppercase block mb-1.5 font-sans">
-              المختارات المميزة
-            </span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900 tracking-tight">
               القطع الأكثر مبيعاً
             </h2>

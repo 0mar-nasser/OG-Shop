@@ -37,15 +37,6 @@ export function PromoBanner() {
             transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
             className="relative z-10 max-w-xl space-y-3 text-center md:text-right"
           >
-            <motion.span
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: 0.3 }}
-              className="inline-block text-xs font-bold tracking-widest text-[#D4BFA7] uppercase bg-white/10 px-3 py-1 rounded-full border border-white/15 backdrop-blur-xs"
-            >
-              عرض لفترة محدودة
-            </motion.span>
             <h3 className="text-2xl sm:text-4xl font-extrabold text-white leading-snug">
               خصومات استثنائية تصل إلى <span className="text-[#D4BFA7]">40%</span>
             </h3>
